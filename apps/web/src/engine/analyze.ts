@@ -5,9 +5,8 @@ export type Severity = 'error' | 'warning' | 'info';
 export interface Finding {
   rule: string;
   severity: Severity;
-  title: string;
-  why: string;
-  fix: string;
+  /** Values the bilingual copy (copy.ts) needs to describe this finding. */
+  params: Record<string, string>;
   line: number;
   fnId: string | null;
 }
@@ -104,9 +103,7 @@ function detectRace(p: ParsedProgram, fn: FnInfo, out: Finding[]) {
     out.push({
       rule: 'race-rmw',
       severity: 'error',
-      title: 'Race condition: read → await → write',
-      why: `${fn.name} reads \`${w.key}\`, then awaits, then writes it back. While it waits, another call can change \`${w.key}\` — the write silently overwrites it with a stale value.`,
-      fix: `Update \`${w.key}\` atomically before the await (e.g. reserve/decrement first, roll back on failure) or guard the section with a lock keyed by the resource.`,
+      params: { fn: fn.name, key: w.key },
       line: w.line,
       fnId: fn.id
     });
@@ -132,9 +129,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
           {
             rule: 'syntax',
             severity: 'error',
-            title: 'Does not parse',
-            why: `The parser stopped: ${msg}. Nothing in this file can run until the syntax is fixed.`,
-            fix: 'Fix the syntax error at the marked line (missing bracket, stray character or unsupported syntax).',
+            params: { msg },
             line: lineMatch ? Number(lineMatch[1]) : 1,
             fnId: null
           }
@@ -145,7 +140,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
 
   const findings: Finding[] = [];
   const fnIdAt = (pos: number) => enclosingFn(p, pos)?.id ?? null;
-  const fnNameAt = (pos: number) => enclosingFn(p, pos)?.name ?? 'top-level code';
+  const fnNameAt = (pos: number) => enclosingFn(p, pos)?.name ?? '';
 
   walkBody(
     p.ast,
@@ -155,9 +150,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
         findings.push({
           rule: 'infinite-loop',
           severity: 'error',
-          title: 'Loop with no way out',
-          why: `This loop's condition is always true and its body has no break, return or throw, so ${fnNameAt(n.start)} never finishes and freezes the thread.`,
-          fix: 'Give the loop a real exit: a condition that changes, a max-attempt counter, or a break.',
+          params: { fn: fnNameAt(n.start) },
           line: p.lineOf(n.start),
           fnId: fnIdAt(n.start)
         });
@@ -167,9 +160,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
         findings.push({
           rule: 'swallowed-error',
           severity: 'warning',
-          title: 'Error swallowed silently',
-          why: 'This catch block is empty: if something fails here, the program continues in a broken state and nobody ever hears about it.',
-          fix: 'Log the error, rethrow it, or return an explicit failure value.',
+          params: {},
           line: p.lineOf(n.start),
           fnId: fnIdAt(n.start)
         });
@@ -182,9 +173,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
         findings.push({
           rule: 'unsafe-eval',
           severity: 'warning',
-          title: 'Runs strings as code',
-          why: 'eval / new Function executes arbitrary text. If any part of that string comes from input, it is a code-injection hole.',
-          fix: 'Replace with explicit logic (lookup tables, JSON.parse for data).',
+          params: {},
           line: p.lineOf(n.start),
           fnId: fnIdAt(n.start)
         });
@@ -201,9 +190,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
         findings.push({
           rule: 'unguarded-parse',
           severity: 'warning',
-          title: 'JSON.parse can throw',
-          why: 'Malformed input makes JSON.parse throw, and there is no try/catch around it — one bad payload crashes the caller.',
-          fix: 'Wrap it in try/catch and handle invalid input explicitly.',
+          params: {},
           line: p.lineOf(n.start),
           fnId: fnIdAt(n.start)
         });
@@ -216,9 +203,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
           findings.push({
             rule: 'maybe-undefined',
             severity: 'warning',
-            title: `${m}() result used without a check`,
-            why: `${m}() returns undefined/null when nothing matches, and the result is dereferenced immediately — that is a TypeError waiting for the first miss.`,
-            fix: `Store the result, check it (or use \`?.\`), and handle the "not found" case.`,
+            params: { m },
             line: p.lineOf(n.start),
             fnId: fnIdAt(n.start)
           });
@@ -242,9 +227,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
       findings.push({
         rule: 'no-base-case',
         severity: 'error',
-        title: 'Recursion without a base case',
-        why: `${fn.name} always calls itself and never decides to stop, so the call stack grows until it overflows.`,
-        fix: 'Add a condition that returns without recursing (and make sure each call moves toward it).',
+        params: { fn: fn.name },
         line: fn.line,
         fnId: fn.id
       });
@@ -254,9 +237,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
       findings.push({
         rule: 'complexity',
         severity: fn.complexity >= 25 ? 'warning' : 'info',
-        title: `Shaky foundation (complexity ${fn.complexity})`,
-        why: `${fn.name} has ${fn.complexity} decision paths. Bugs hide in branches nobody tests.`,
-        fix: 'Split it into smaller functions with one job each and cover the branches with tests.',
+        params: { fn: fn.name, n: String(fn.complexity) },
         line: fn.line,
         fnId: fn.id
       });
@@ -269,9 +250,7 @@ export function analyzeSource(source: string, path: string, forRun = false): { r
       findings.push({
         rule: 'ghost-note',
         severity: 'info',
-        title: `${m[1]} left behind`,
-        why: m[2].trim() ? `“${m[2].trim()}”` : 'An unfinished note in the code.',
-        fix: 'Resolve it or turn it into a tracked issue.',
+        params: { tag: m[1], note: m[2].trim() },
         line: p.lineOf(c.start),
         fnId: fnIdAt(c.start)
       });

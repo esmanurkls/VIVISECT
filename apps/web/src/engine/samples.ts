@@ -2,6 +2,8 @@ export interface Sample {
   id: string;
   name: string;
   tagline: string;
+  nameTr: string;
+  taglineTr: string;
   buggy: string;
   fixed: string;
 }
@@ -11,6 +13,8 @@ export const SAMPLES: Sample[] = [
     id: 'race',
     name: 'The Last Lantern',
     tagline: 'Race condition',
+    nameTr: 'Son Fener',
+    taglineTr: 'Yarış durumu',
     buggy: `// Two shoppers try to buy the last lantern at the same moment.
 const inventory = { lantern: 1 };
 const orders = [];
@@ -80,6 +84,8 @@ main();
     id: 'loop',
     name: 'Endless Séance',
     tagline: 'Infinite loop',
+    nameTr: 'Bitmeyen Seans',
+    taglineTr: 'Sonsuz döngü',
     buggy: `// Keep calling the spirit API until it answers.
 function fetchSpirit(attempt) {
   return attempt >= 3 ? { ok: true, ghost: 'Casper' } : { ok: false };
@@ -119,6 +125,8 @@ console.log('Summoned:', summonWithRetry());
     id: 'null',
     name: 'The Faceless Guest',
     tagline: 'Null crash',
+    nameTr: 'Yüzsüz Misafir',
+    taglineTr: 'Null çökmesi',
     buggy: `const guests = [
   { id: 1, name: 'Mina', profile: { avatar: '🎃' } },
   { id: 2, name: 'Vlad' }, // signed up, no profile yet
@@ -167,6 +175,8 @@ console.log(renderBadge(2));
     id: 'recursion',
     name: 'The Crypt That Loops',
     tagline: 'Stack overflow',
+    nameTr: 'Kendine Dönen Mahzen',
+    taglineTr: 'Yığın taşması',
     buggy: `// Count every soul in a haunted family tree.
 const root = { name: 'Elder', children: [] };
 const heir = { name: 'Heir', children: [root] }; // a cycle back to the root!
@@ -213,3 +223,6 @@ function average(values: number[]) {
 console.log(average([3, 4, 5]));
 console.log(average([]));
 `;
+
+export const sampleName = (s: Sample, lang: 'en' | 'tr') => (lang === 'tr' ? s.nameTr : s.name);
+export const sampleTagline = (s: Sample, lang: 'en' | 'tr') => (lang === 'tr' ? s.taglineTr : s.tagline);

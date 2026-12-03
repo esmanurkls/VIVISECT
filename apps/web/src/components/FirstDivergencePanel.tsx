@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, FileCode2, ShieldAlert, Wrench } from 'lucide-react';
 import type { CheckpointFrame, RunRecord, ScenePhase } from '../types';
+import { useSettings } from '../settings';
 
 interface FirstDivergencePanelProps {
   phase: ScenePhase;
@@ -22,6 +23,7 @@ export function FirstDivergencePanel({
   exorcising,
   onOpenVerificationModal
 }: FirstDivergencePanelProps) {
+  const { t } = useSettings();
   const isHealed = phase === 'HEALED' || Boolean(activeRun?.testPassed);
   const frames = activeRun?.frames ?? [];
   const visibleFrames = frames.filter((f) => f.tMs <= currentTimeMs + 0.5);
@@ -46,18 +48,18 @@ export function FirstDivergencePanel({
         <div className="flex items-center justify-between mb-1.5">
           <span className="font-mono text-[11px] font-bold text-[#F2EFE9]">{label}</span>
           <span className="font-mono text-[10px] text-[#9BA09A]">
-            {activeTime !== undefined ? `t=${activeTime.toFixed(1)}ms` : 'waiting'}
+            {activeTime !== undefined ? `t=${activeTime.toFixed(1)}ms` : t('div.waiting')}
           </span>
         </div>
         <div className="space-y-1 font-mono text-[10px]">
           {lockF && (
-            <div className="text-[#A3B18A]">0. lock = ACQUIRED</div>
+            <div className="text-[#A3B18A]">{t('div.lock')}</div>
           )}
           <div className={readF ? 'text-[#F2EFE9]' : 'text-[#4B5056]'}>
-            1. read stock = {readF ? String(readF.snapshot.stock) : '—'}
+            {t('div.read', { v: readF ? String(readF.snapshot.stock) : '—' })}
           </div>
           <div className={awaitF ? 'text-[#FF6B42]' : 'text-[#4B5056]'}>
-            2. {rejectF ? 'rejected (409)' : awaitF ? 'await authorize()' : 'await authorize()'}
+            {rejectF ? t('div.rejected') : '2. await authorize()'}
           </div>
           <div
             className={
@@ -70,12 +72,11 @@ export function FirstDivergencePanel({
                   : 'text-[#4B5056]'
             }
           >
-            3.{' '}
             {writeF
-              ? `write stock = ${writeF.snapshot.afterStock}`
+              ? t('div.write', { v: String(writeF.snapshot.afterStock) })
               : rejectF
-                ? 'stock unchanged (0)'
-                : 'pending write'}
+                ? t('div.unchanged')
+                : t('div.pending')}
           </div>
         </div>
       </div>
@@ -87,7 +88,7 @@ export function FirstDivergencePanel({
       <div className="p-4 space-y-3 flex-1">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="font-display-tight text-xl text-[#F2EFE9]">FIRST DIVERGENCE</h2>
+          <h2 className="font-display-tight text-xl text-[#F2EFE9]">{t('div.title')}</h2>
           <span
             className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${
               isHealed
@@ -97,7 +98,7 @@ export function FirstDivergencePanel({
                   : 'bg-[#D64218]/20 border-[#D64218] text-[#FF6B42]'
             }`}
           >
-            {isHealed ? 'PASSED' : phase === 'PREVIEW_HEALTHY' ? 'STANDBY' : 'FAILED'}
+            {isHealed ? t('div.passed') : phase === 'PREVIEW_HEALTHY' ? t('div.standby') : t('div.failed')}
           </span>
         </div>
 
@@ -123,16 +124,15 @@ export function FirstDivergencePanel({
           <div className="font-mono text-xs leading-relaxed">
             {isHealed ? (
               <span className="text-[#A3B18A]">
-                Verified Safe: InventoryService → 1 accepted, 1 rejected, stock: 0
+                {t('div.verified')}
               </span>
             ) : phase === 'PREVIEW_HEALTHY' ? (
               <span className="text-[#9BA09A]">
-                All 3 services nominal. Click <strong className="text-[#F2EFE9]">Start Investigation</strong> to run
-                concurrent checkout requests.
+                {t('div.idle')}
               </span>
             ) : (
               <span className="text-[#F2EFE9]">
-                First observed inconsistency:{' '}
+                {t('div.first')}{' '}
                 <strong className="text-[#FF6B42]">InventoryService → stock: -1</strong>
               </span>
             )}
@@ -143,14 +143,14 @@ export function FirstDivergencePanel({
         <div className="p-3 rounded-md bg-[#202224] border border-[#2E3134]">
           <div className="flex items-center justify-between mb-1.5">
             <span className="font-mono text-[10px] font-bold tracking-wider text-[#9BA09A]">
-              OBSERVED EVIDENCE
+              {t('div.evidence')}
             </span>
             <span className="font-mono text-[10px] text-[#9BA09A]">
               {activeRun?.runId ? activeRun.runId.slice(0, 12) : 'TRACE #8841'}
             </span>
           </div>
           <ul className="space-y-1 font-mono text-[11px] text-[#F2EFE9]">
-            {(activeRun?.observedEvidence ?? ['Awaiting checkpoint capture...']).slice(0, 4).map((ev, i) => (
+            {(activeRun?.observedEvidence ?? [t('div.awaiting')]).slice(0, 4).map((ev, i) => (
               <li key={i} className="flex items-start gap-1.5">
                 <span className={isHealed ? 'text-[#A3B18A]' : 'text-[#FF6B42]'}>•</span>
                 <span className="break-words">{ev}</span>
@@ -163,7 +163,7 @@ export function FirstDivergencePanel({
         <div className="p-3 rounded-md bg-[#202224] border border-[#2E3134]">
           <div className="flex items-center justify-between mb-1">
             <span className="font-mono text-[10px] font-bold tracking-wider text-[#9BA09A]">
-              PROBABLE CAUSE
+              {t('div.cause')}
             </span>
             <span
               className={`font-mono text-[10px] font-semibold ${
@@ -175,7 +175,7 @@ export function FirstDivergencePanel({
           </div>
           <p className="font-sans text-xs text-[#F2EFE9]/90 leading-relaxed">
             {activeRun?.probableCause ??
-              'Non-atomic read-then-write across async await paymentGateway.authorize() boundary.'}
+              t('div.causeDefault')}
           </p>
         </div>
 
@@ -183,9 +183,9 @@ export function FirstDivergencePanel({
         <div className="p-3 rounded-md bg-[#202224] border border-[#2E3134]">
           <div className="flex items-center justify-between mb-2">
             <span className="font-mono text-[10px] font-bold tracking-wider text-[#9BA09A]">
-              SIDE-BY-SIDE RACE COLLISION
+              {t('div.lanes')}
             </span>
-            <span className="font-mono text-[10px] text-[#FF6B42]">Δ 2.0ms overlap</span>
+            <span className="font-mono text-[10px] text-[#FF6B42]">{t('div.overlap')}</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             {renderLaneSteps(reqAFrames, 'req_A')}
@@ -201,12 +201,12 @@ export function FirstDivergencePanel({
               InventoryService.js
             </span>
             <span className={isPatched ? 'text-[#A3B18A]' : 'text-[#FF6B42]'}>
-              {isPatched ? 'LOCKED · SAFE' : 'UNGUARDED'}
+              {isPatched ? t('div.locked') : t('div.unguarded')}
             </span>
           </div>
           <div className="p-2.5 font-mono text-[10px] leading-5 overflow-x-auto max-h-40 overflow-y-auto">
             {sourceLines.length === 0 ? (
-              <div className="text-[#9BA09A]">// Load a trace to inspect InventoryService.js</div>
+              <div className="text-[#9BA09A]">{t('div.loadTrace')}</div>
             ) : (
               sourceLines
                 .filter((l) => !l.text.includes('VIVISECT_PATCH_'))
@@ -247,12 +247,11 @@ export function FirstDivergencePanel({
             className="w-full p-2.5 rounded-md bg-[#8B956E]/12 hover:bg-[#8B956E]/20 border border-[#8B956E] text-left transition-colors"
           >
             <div className="flex items-center justify-between font-mono text-[10px] text-[#A3B18A] font-bold">
-              <span>BEFORE vs AFTER TEST PROOF</span>
-              <span>OPEN AUDIT →</span>
+              <span>{t('div.proof')}</span>
+              <span>{t('div.audit')}</span>
             </div>
             <div className="mt-1 font-mono text-[10px] text-[#F2EFE9]">
-              Before: {beforeRun.acceptedCount} accepted · stock {beforeRun.finalStock} → After:{' '}
-              {afterRun.acceptedCount} accepted, {afterRun.rejectedCount} rejected · stock {afterRun.finalStock}
+              {t('div.summary', { ba: beforeRun.acceptedCount, bs: beforeRun.finalStock, aa: afterRun.acceptedCount, ar: afterRun.rejectedCount, as: afterRun.finalStock })}
             </div>
           </button>
         )}
@@ -266,7 +265,7 @@ export function FirstDivergencePanel({
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md bg-[#8B956E] hover:bg-[#A3B18A] text-[#171819] font-mono text-xs font-bold transition-colors"
           >
             <ShieldAlert className="w-4 h-4" />
-            View Before/After & Kiro MCP Proof
+            {t('div.viewProof')}
           </button>
         ) : (
           <button
@@ -275,7 +274,7 @@ export function FirstDivergencePanel({
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md bg-[#8B956E] hover:bg-[#A3B18A] text-[#171819] font-mono text-xs font-bold transition-colors disabled:opacity-60 shadow-[0_0_24px_rgba(139,149,110,0.22)]"
           >
             <Wrench className="w-4 h-4" />
-            {exorcising ? 'Running Kiro MCP Exorcism...' : 'Exorcise with Kiro MCP & Verify Test'}
+            {exorcising ? t('div.exorcising') : t('div.exorcise')}
           </button>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { THEMES, type BuildingStyle, type Theme, type ThemeId } from './themes';
 import { sfx } from './audio/sfx';
+import { detectLang, translate, type Lang, type StringKey } from './i18n';
 
 export interface Settings {
   themeId: ThemeId;
@@ -8,11 +9,13 @@ export interface Settings {
   sound: boolean;
   spiders: boolean;
   reducedMotion: boolean;
+  lang: Lang;
 }
 
 interface SettingsCtx extends Settings {
   theme: Theme;
   update: (patch: Partial<Settings>) => void;
+  t: (key: StringKey, params?: Record<string, string | number>) => string;
 }
 
 const DEFAULTS: Settings = {
@@ -20,7 +23,8 @@ const DEFAULTS: Settings = {
   buildingStyle: 'cyber',
   sound: true,
   spiders: true,
-  reducedMotion: false
+  reducedMotion: false,
+  lang: 'en'
 };
 
 const KEY = 'vivisect.settings.v1';
@@ -28,12 +32,12 @@ const KEY = 'vivisect.settings.v1';
 function load(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = { ...DEFAULTS, ...JSON.parse(raw) } as Settings;
+    if (!raw) return { ...DEFAULTS, lang: detectLang() };
+    const parsed = { ...DEFAULTS, lang: detectLang(), ...JSON.parse(raw) } as Settings;
     if (!THEMES[parsed.themeId]) parsed.themeId = DEFAULTS.themeId;
     return parsed;
   } catch {
-    return DEFAULTS;
+    return { ...DEFAULTS, lang: detectLang() };
   }
 }
 
@@ -46,6 +50,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(settings));
     sfx.setEnabled(settings.sound);
     document.documentElement.style.setProperty('--vv-accent', THEMES[settings.themeId].accent);
+    document.documentElement.lang = settings.lang;
   }, [settings]);
 
   // Audio can only start after a user gesture; also give buttons a soft click.
@@ -63,7 +68,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     () => ({
       ...settings,
       theme: THEMES[settings.themeId],
-      update: (patch) => setSettings((s) => ({ ...s, ...patch }))
+      update: (patch) => setSettings((s) => ({ ...s, ...patch })),
+      t: (key, params) => translate(settings.lang, key, params)
     }),
     [settings]
   );

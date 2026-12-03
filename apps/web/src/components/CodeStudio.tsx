@@ -4,21 +4,23 @@ import { CityStage, type CityBuilding } from '../three/CityStage';
 import { DEMO_CITY } from '../three/demoCity';
 import { CodeEditor } from './CodeEditor';
 import { CrashCard } from './CrashCard';
-import { SettingsMenu, SoundToggle } from './SettingsMenu';
+import { LangToggle, SettingsMenu, SoundToggle } from './SettingsMenu';
 import { useSettings } from '../settings';
 import { usePhaseSounds } from '../audio/usePhaseSounds';
 import { runSnippet, type SnippetRun } from '../engine/run';
 import { analyzeSource, worstSeverity, type FileReport, type Finding } from '../engine/analyze';
 import { explainFinding, explainRun, type Autopsy } from '../engine/explain';
-import { DEFAULT_PASTE, SAMPLES } from '../engine/samples';
-import { districtOf, loadGithub, loadZip, MAX_FILES, type Project } from '../engine/sources';
+import { findingCopy, kiroPrompt } from '../engine/copy';
+import { DEFAULT_PASTE, SAMPLES, sampleName, sampleTagline } from '../engine/samples';
+import { districtOf, loadGithub, loadZip, MAX_FILES, SourceError, type Project } from '../engine/sources';
+import type { StringKey } from '../i18n';
 import type { ScenePhase } from '../types';
 
 export type LabIntent = { kind: 'sample'; id: string } | { kind: 'paste' } | { kind: 'github'; url?: string } | { kind: 'zip'; file?: File };
 type Tab = 'samples' | 'code' | 'github' | 'zip';
 
 type Loaded =
-  | { kind: 'snippet'; run: SnippetRun; sampleId: string | null; fixed: boolean; autopsy: Autopsy | null }
+  | { kind: 'snippet'; run: SnippetRun; sampleId: string | null; fixed: boolean }
   | { kind: 'project'; project: Project; reports: FileReport[]; worst: string | null };
 
 const TOP = '__top';
@@ -26,14 +28,12 @@ const IDLE_CITY: CityBuilding[] = DEMO_CITY.map((b) => ({ ...b, health: 'idle', 
 const basename = (p: string) => p.split('/').pop() ?? p;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-function kiroPrompt(name: string, items: Array<{ path: string; f: Finding }>) {
-  const lines = items.map(({ path, f }) => `- ${path}:${f.line} — ${f.title}. ${f.why} Fix: ${f.fix}`);
-  return `Vivisect found these problems in ${name}. Fix each one with the smallest safe change, then add a regression test that fails before the fix and passes after:\n\n${lines.join('\n')}\n`;
-}
 
 export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () => void }) {
   const settings = useSettings();
-  const { theme, buildingStyle, reducedMotion } = settings;
+  const { theme, buildingStyle, reducedMotion, lang, t } = settings;
+  const errText = (e: unknown) =>
+    e instanceof SourceError ? t(`err.${e.code}` as StringKey, { detail: e.detail }) : e instanceof Error ? e.message : String(e);
 
   const [tab, setTab] = useState<Tab>(intent.kind === 'sample' ? 'samples' : intent.kind === 'paste' ? 'code' : intent.kind);
   const [drawer, setDrawer] = useState(true);
@@ -97,20 +97,20 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
   const runCode = useCallback(
     async (source: string, sid: string | null, fixed: boolean, exorcise = false) => {
       setError(null);
-      setBusy('Running in sandbox…');
+      setBusy(t('lab.busy.running'));
       setDrawer(window.innerWidth >= 1280 && tab === 'code');
       try {
         const run = await runSnippet(source);
-        const autopsy = explainRun(run);
-        setLoaded({ kind: 'snippet', run, sampleId: sid, fixed, autopsy });
+        setLoaded({ kind: 'snippet', run, sampleId: sid, fixed });
         setBusy(null);
         void play(run.outcome !== 'ok', exorcise);
       } catch (e) {
         setBusy(null);
-        setError(e instanceof Error ? e.message : String(e));
+        setError(errText(e));
       }
     },
-    [play, tab]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [play, tab, lang]
   );
 
   const openSample = useCallback(
@@ -134,10 +134,10 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
   const scanProject = useCallback(
     async (getProject: () => Promise<Project>) => {
       setError(null);
-      setBusy('Fetching files…');
+      setBusy(t('lab.busy.fetching'));
       try {
         const project = await getProject();
-        setBusy(`Dissecting ${project.files.length} files…`);
+        setBusy(t('lab.busy.dissecting', { n: project.files.length }));
         await new Promise((r) => setTimeout(r, 30));
         const reports = project.files.map((f) => analyzeSource(f.content, f.path).report);
         const rank = (r: FileReport) =>
@@ -150,10 +150,11 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
         void play(Boolean(worst), false);
       } catch (e) {
         setBusy(null);
-        setError(e instanceof Error ? e.message : String(e));
+        setError(errText(e));
       }
     },
-    [play]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [play, lang]
   );
 
   // Honour the intent we arrived with.
@@ -162,9 +163,14 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
     if (started.current) return;
     started.current = true;
     if (intent.kind === 'sample') openSample(intent.id);
-    else if (intent.kind === 'github' && intent.url) void scanProject(() => loadGithub(intent.url!, (d, t) => setBusy(`Fetching files… ${d}/${t}`)));
+    else if (intent.kind === 'github' && intent.url) void scanProject(() => loadGithub(intent.url!, (d, total) => setBusy(t('lab.busy.fetchingN', { done: d, total }))));
     else if (intent.kind === 'zip' && intent.file) void scanProject(() => loadZip(intent.file!));
   }, [intent, openSample, scanProject]);
+
+  const snippetAutopsy = useMemo<Autopsy | null>(
+    () => (loaded?.kind === 'snippet' ? explainRun(loaded.run, lang) : null),
+    [loaded, lang]
+  );
 
   /* ---------------- derived city ---------------- */
   const crashPhase = phase === 'COLLISION_CRUMBLING' || phase === 'FUEL_DEPLETED';
@@ -174,7 +180,8 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
     if (!loaded) return null;
 
     if (loaded.kind === 'snippet') {
-      const { run, autopsy } = loaded;
+      const { run } = loaded;
+      const autopsy = snippetAutopsy;
       const fns = run.report.functions;
       const ids = new Set(fns.map((f) => f.id));
       const failing = run.outcome !== 'ok';
@@ -204,7 +211,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
         return {
           id: f.id,
           label: f.name,
-          sublabel: f.id === crashId && crashPhase ? autopsy?.title : `${f.loc} line${f.loc === 1 ? '' : 's'}${f.isAsync ? ' · async' : ''}`,
+          sublabel: f.id === crashId && crashPhase ? autopsy?.title : `${f.loc === 1 ? t('lab.line1') : t('lab.lines', { n: f.loc })}${f.isAsync ? ` · ${t('lab.async')}` : ''}`,
           district: 'snippet',
           height: clamp(0.9 + Math.log2(f.loc + 1) * 0.6, 1, 4.4),
           width: clamp(0.85 + f.complexity * 0.06, 0.85, 1.45),
@@ -216,7 +223,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
       if (needTop) {
         buildings.push({
           id: TOP,
-          label: 'top-level code',
+          label: t('lab.topLevel'),
           district: 'snippet',
           height: 1.4,
           width: 1.1,
@@ -253,7 +260,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
       return {
         id: r.path,
         label: basename(r.path),
-        sublabel: errs ? `${errs} critical` : warns ? `${warns} warning${warns > 1 ? 's' : ''}` : `${r.loc} lines`,
+        sublabel: errs ? t('lab.critical', { n: errs }) : warns ? (warns === 1 ? t('lab.warning1') : t('lab.warnings', { n: warns })) : t('lab.lines', { n: r.loc }),
         district: districtOf(r.path),
         height: clamp(0.7 + Math.log2(r.loc + 1) * 0.42, 0.8, 5),
         width: clamp(0.8 + r.functions.length * 0.035, 0.8, 1.5),
@@ -263,7 +270,8 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
       };
     });
     return { buildings, tour, focusId: worst, crashId: worst };
-  }, [loaded, phase, progress, crashPhase, afterRun]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, snippetAutopsy, phase, progress, crashPhase, afterRun, lang]);
 
   /* ---------------- card ---------------- */
   const card = useMemo(() => {
@@ -273,13 +281,13 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
 
     if (loaded.kind === 'snippet') {
       const fn = loaded.run.report.functions.find((f) => f.id === target);
-      if (target === city.crashId && loaded.autopsy && (crashPhase || selectedId)) {
-        return { subject: `${(fn?.name ?? 'top-level code').toUpperCase()} COLLAPSED`, tone: 'error' as const, autopsy: loaded.autopsy };
+      if (target === city.crashId && snippetAutopsy && (crashPhase || selectedId)) {
+        return { subject: t('card.collapsed', { name: (fn?.name ?? t('lab.topLevel')).toUpperCase() }), tone: 'error' as const, autopsy: snippetAutopsy };
       }
       const fnFindings = loaded.run.report.findings.filter((f) => f.fnId === target);
       if (fnFindings.length) {
         const f = fnFindings[0];
-        return { subject: (fn?.name ?? target).toUpperCase(), tone: f.severity, autopsy: explainFinding(f, target, fnFindings.slice(1)) };
+        return { subject: (fn?.name ?? target).toUpperCase(), tone: f.severity, autopsy: explainFinding(f, target, fnFindings.slice(1), lang) };
       }
       if (fn) {
         const ran = loaded.run.executed.includes(fn.id);
@@ -288,12 +296,12 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
           tone: 'info' as const,
           autopsy: {
             buildingId: fn.id,
-            title: ran ? 'Standing strong' : 'Never ran',
+            title: ran ? t('lab.fn.ok.title') : t('lab.fn.idle.title'),
             what: ran
-              ? `Ran without throwing. ${fn.loc} lines, ${fn.complexity} decision path${fn.complexity > 1 ? 's' : ''}${fn.isAsync ? ', async' : ''}.`
-              : 'Nothing called this function during the run, so it was not exercised.',
+              ? t('lab.fn.ok.what', { loc: fn.loc, c: fn.complexity, async: fn.isAsync ? ', async' : '' })
+              : t('lab.fn.idle.what'),
             why: '',
-            fix: ran ? 'Nothing to fix here.' : 'Call it (or cover it with a test) to see how it behaves.',
+            fix: ran ? t('lab.fn.ok.fix') : t('lab.fn.idle.fix'),
             line: fn.line,
             related: []
           }
@@ -311,34 +319,37 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
         tone: 'info' as const,
         autopsy: {
           buildingId: report.path,
-          title: 'No ghosts found',
-          what: `${report.loc} lines and ${report.functions.length} functions scanned with no risky patterns detected.`,
+          title: t('lab.file.clean.title'),
+          what: t('lab.file.clean.what', { loc: report.loc, n: report.functions.length }),
           why: '',
-          fix: 'Nothing to fix here.',
+          fix: t('lab.fn.ok.fix'),
           line: null,
           related: []
         }
       };
     }
-    return { subject: report.path.toUpperCase(), tone: top.severity, autopsy: explainFinding(top, report.path, report.findings.slice(1)) };
-  }, [loaded, city, selectedId, crashPhase, phase, cardHidden]);
+    return { subject: report.path.toUpperCase(), tone: top.severity, autopsy: explainFinding(top, report.path, report.findings.slice(1), lang) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, city, selectedId, crashPhase, phase, cardHidden, snippetAutopsy, lang]);
 
   const copyPrompt = async () => {
     if (!loaded) return;
-    let items: Array<{ path: string; f: Finding }> = [];
+    type Item = { path: string; line: number; title: string; why: string; fix: string };
+    const fromFinding = (path: string, f: Finding): Item => ({ path, line: f.line, ...findingCopy(f, lang) });
+    let items: Item[] = [];
     let name = '';
     if (loaded.kind === 'project') {
       name = loaded.project.name;
       const target = selectedId ?? loaded.worst;
       const reports = target ? loaded.reports.filter((r) => r.path === target) : loaded.reports;
-      items = reports.flatMap((r) => r.findings.filter((f) => f.severity !== 'info').map((f) => ({ path: r.path, f })));
+      items = reports.flatMap((r) => r.findings.filter((f) => f.severity !== 'info').map((f) => fromFinding(r.path, f)));
     } else {
-      name = 'this snippet';
-      const a = loaded.autopsy;
-      if (a) items.push({ path: 'snippet', f: { rule: 'runtime', severity: 'error', title: a.title, why: `${a.what} ${a.why}`.trim(), fix: a.fix, line: a.line ?? 0, fnId: a.buildingId } });
-      items.push(...loaded.run.report.findings.filter((f) => f.severity !== 'info').map((f) => ({ path: 'snippet', f })));
+      name = 'snippet';
+      const a = snippetAutopsy;
+      if (a) items.push({ path: 'snippet', line: a.line ?? 0, title: a.title, why: `${a.what} ${a.why}`.trim(), fix: a.fix });
+      items.push(...loaded.run.report.findings.filter((f) => f.severity !== 'info').map((f) => fromFinding('snippet', f)));
     }
-    await navigator.clipboard.writeText(kiroPrompt(name, items));
+    await navigator.clipboard.writeText(kiroPrompt(lang, name, items));
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
@@ -348,12 +359,15 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
 
   const subject =
     loaded?.kind === 'project'
-      ? `${loaded.project.name} · ${loaded.project.files.length} files`
+      ? t('lab.files', { name: loaded.project.name, n: loaded.project.files.length })
       : loaded?.kind === 'snippet'
-        ? SAMPLES.find((s) => s.id === loaded.sampleId)?.name ?? 'Your code'
+        ? (() => {
+            const smp = SAMPLES.find((x) => x.id === loaded.sampleId);
+            return smp ? sampleName(smp, lang) : t('lab.yourCode');
+          })()
         : null;
 
-  const errorLine = loaded?.kind === 'snippet' && loaded.run.outcome !== 'ok' && !loaded.fixed ? loaded.autopsy?.line ?? null : null;
+  const errorLine = loaded?.kind === 'snippet' && loaded.run.outcome !== 'ok' && !loaded.fixed ? snippetAutopsy?.line ?? null : null;
   const logs = loaded?.kind === 'snippet' ? loaded.run.logs : [];
 
   /* ---------------- render ---------------- */
@@ -373,7 +387,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
     <div className="h-screen w-screen flex flex-col bg-[#171819] text-[#F2EFE9] overflow-hidden">
       <header className="h-14 px-4 bg-[#171819] border-b border-[#2E3134] flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <button onClick={onHome} className="font-display-tight text-2xl tracking-wider text-[#F2EFE9] hover:text-[var(--vv-accent)] transition-colors leading-none" title="Home">
+          <button onClick={onHome} className="font-display-tight text-2xl tracking-wider text-[#F2EFE9] hover:text-[var(--vv-accent)] transition-colors leading-none" title={t('nav.home')}>
             VIVISECT
           </button>
           {subject && <span className="truncate font-mono text-[11px] text-[#9BA09A]">{subject}</span>}
@@ -385,9 +399,10 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
               disabled={Boolean(busy)}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[var(--vv-accent)] hover:brightness-110 font-mono text-[11px] font-bold text-[#171819] transition disabled:opacity-60"
             >
-              <Play className="w-3.5 h-3.5 fill-current" /> Run again
+              <Play className="w-3.5 h-3.5 fill-current" /> {t('lab.runAgain')}
             </button>
           )}
+          <LangToggle />
           <SoundToggle />
           <SettingsMenu />
         </div>
@@ -436,7 +451,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
             {/* fuel */}
             {city && (
               <div
-                title="Pumpkin fuel = system health"
+                title={t('lab.fuel')}
                 className={`absolute top-3 right-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded border font-mono text-[11px] backdrop-blur-md ${
                   fuel === 0 ? 'border-[#D64218] text-[#FF6B42] bg-[#D64218]/15' : phase === 'HEALED' ? 'border-[#8B956E] text-[#A3B18A] bg-[#171819]/80' : 'border-[#2E3134] text-[#F2EFE9] bg-[#171819]/80'
                 }`}
@@ -450,7 +465,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
               <button
                 onClick={() => setDrawer(true)}
                 className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[#2E3134] bg-[#171819]/85 text-[#9BA09A] hover:text-[#F2EFE9] font-mono text-[11px] backdrop-blur-md"
-                title="Open code"
+                title={t('lab.openCode')}
               >
                 <Code2 className="w-4 h-4" />
               </button>
@@ -493,7 +508,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                     <>
                       {loaded?.kind === 'snippet' && loaded.sampleId && !loaded.fixed && card.tone === 'error' && (
                         <button onClick={applyFix} className="flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#8B956E] hover:bg-[#A3B18A] text-[#171819] font-mono text-xs font-bold transition-colors">
-                          <Wand2 className="w-3.5 h-3.5" /> Apply fix &amp; re-run
+                          <Wand2 className="w-3.5 h-3.5" /> {t('lab.applyFix')}
                         </button>
                       )}
                       {loaded?.kind === 'snippet' && card.autopsy.line ? (
@@ -504,12 +519,12 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                           }}
                           className="flex items-center gap-1.5 px-3 py-2 rounded border border-[#2E3134] hover:border-[#9BA09A] text-[#F2EFE9] font-mono text-xs transition-colors"
                         >
-                          <Code2 className="w-3.5 h-3.5" /> Show line {card.autopsy.line}
+                          <Code2 className="w-3.5 h-3.5" /> {t('lab.showLine', { n: card.autopsy.line })}
                         </button>
                       ) : null}
                       {card.tone !== 'info' && (
                         <button onClick={copyPrompt} className="flex items-center gap-1.5 px-3 py-2 rounded border border-[#2E3134] hover:border-[#9BA09A] text-[#F2EFE9] font-mono text-xs transition-colors">
-                          <Copy className="w-3.5 h-3.5" /> {copied ? 'Copied' : 'Copy fix prompt for Kiro'}
+                          <Copy className="w-3.5 h-3.5" /> {copied ? t('lab.copied') : t('lab.copyPrompt')}
                         </button>
                       )}
                     </>
@@ -520,7 +535,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                       {card.autopsy.related.slice(0, 4).map((f, i) => (
                         <div key={i} className="flex gap-2 font-mono text-[11px]">
                           <span className={f.severity === 'error' ? 'text-[#FF6B42]' : f.severity === 'warning' ? 'text-[#FF9B42]' : 'text-[#9BA09A]'}>L{f.line}</span>
-                          <span className="text-[#F2EFE9]/80">{f.title}</span>
+                          <span className="text-[#F2EFE9]/80">{findingCopy(f, lang).title}</span>
                         </div>
                       ))}
                     </div>
@@ -537,11 +552,11 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                   {loaded?.kind === 'project'
                     ? (() => {
                         const n = loaded.reports.filter((r) => worstSeverity(r.findings) === 'warning').length;
-                        return n ? `No collapses · ${n} building${n > 1 ? 's' : ''} with warnings` : 'No collapses · clean city';
+                        return n ? t('lab.healed.noCollapse', { n }) : t('lab.healed.cleanCity');
                       })()
                     : loaded?.kind === 'snippet' && loaded.fixed
-                      ? 'Healed · the fix holds'
-                      : 'Ran clean'}
+                      ? t('lab.healed.fix')
+                      : t('lab.healed.clean')}
                 </div>
               </div>
             )}
@@ -560,11 +575,11 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
         {drawer && (
           <aside className="absolute top-3 bottom-3 left-3 z-30 w-[min(440px,calc(100%-1.5rem))] flex flex-col rounded-lg bg-[#171819]/96 border border-[#2E3134] shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-md p-3 vv-rise">
             <div className="flex items-center gap-1 mb-3">
-              {tabBtn('samples', <FlaskConical className="w-3.5 h-3.5" />, 'Samples')}
-              {tabBtn('code', <Code2 className="w-3.5 h-3.5" />, 'Code')}
+              {tabBtn('samples', <FlaskConical className="w-3.5 h-3.5" />, t('lab.tab.samples'))}
+              {tabBtn('code', <Code2 className="w-3.5 h-3.5" />, t('lab.tab.code'))}
               {tabBtn('github', <Github className="w-3.5 h-3.5" />, 'GitHub')}
               {tabBtn('zip', <FileArchive className="w-3.5 h-3.5" />, 'ZIP')}
-              <button onClick={() => setDrawer(false)} className="ml-1 p-1.5 rounded text-[#9BA09A] hover:text-[#F2EFE9]" aria-label="Hide panel">
+              <button onClick={() => setDrawer(false)} className="ml-1 p-1.5 rounded text-[#9BA09A] hover:text-[#F2EFE9]" aria-label={t('lab.hidePanel')}>
                 <ChevronLeft className="w-4 h-4" />
               </button>
             </div>
@@ -579,8 +594,8 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                       sampleId === s.id ? 'border-[var(--vv-accent)] bg-[#202224]' : 'border-[#2E3134] hover:border-[#9BA09A] bg-[#131416]'
                     }`}
                   >
-                    <div className="font-mono text-[10px] tracking-widest text-[var(--vv-accent)]">{s.tagline.toUpperCase()}</div>
-                    <div className="font-display-tight text-lg text-[#F2EFE9] mt-0.5">{s.name}</div>
+                    <div className="font-mono text-[10px] tracking-widest text-[var(--vv-accent)]">{sampleTagline(s, lang).toLocaleUpperCase(lang)}</div>
+                    <div className="font-display-tight text-lg text-[#F2EFE9] mt-0.5">{sampleName(s, lang)}</div>
                   </button>
                 ))}
               </div>
@@ -601,7 +616,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                   disabled={Boolean(busy)}
                   className="flex items-center justify-center gap-2 py-2.5 rounded bg-[var(--vv-accent)] hover:brightness-110 text-[#171819] font-mono text-xs font-bold transition disabled:opacity-60"
                 >
-                  <Play className="w-4 h-4 fill-current" /> Run & dissect
+                  <Play className="w-4 h-4 fill-current" /> {t('lab.runDissect')}
                 </button>
               </div>
             )}
@@ -611,7 +626,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                 className="space-y-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (ghUrl.trim()) void scanProject(() => loadGithub(ghUrl, (d, t) => setBusy(`Fetching files… ${d}/${t}`)));
+                  if (ghUrl.trim()) void scanProject(() => loadGithub(ghUrl, (d, total) => setBusy(t('lab.busy.fetchingN', { done: d, total }))));
                 }}
               >
                 <input
@@ -621,9 +636,9 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                   className="w-full px-3 py-2.5 rounded-md bg-[#0f1012] border border-[#2E3134] focus:border-[var(--vv-accent)] outline-none font-mono text-xs text-[#F2EFE9]"
                 />
                 <button type="submit" disabled={Boolean(busy) || !ghUrl.trim()} className="w-full flex items-center justify-center gap-2 py-2.5 rounded bg-[var(--vv-accent)] hover:brightness-110 text-[#171819] font-mono text-xs font-bold transition disabled:opacity-50">
-                  <Github className="w-4 h-4" /> Scan repository
+                  <Github className="w-4 h-4" /> {t('lab.gh.scan')}
                 </button>
-                <p className="font-mono text-[10px] text-[#9BA09A] leading-relaxed">Public repos · up to {MAX_FILES} JS/TS files · static autopsy</p>
+                <p className="font-mono text-[10px] text-[#9BA09A] leading-relaxed">{t('lab.gh.note', { max: MAX_FILES })}</p>
               </form>
             )}
 
@@ -637,8 +652,8 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
                 }}
               >
                 <FileArchive className="w-8 h-8 text-[#9BA09A]" />
-                <span className="font-mono text-xs text-[#F2EFE9]">Drop a .zip or click to choose</span>
-                <span className="font-mono text-[10px] text-[#9BA09A]">Stays in your browser · static autopsy</span>
+                <span className="font-mono text-xs text-[#F2EFE9]">{t('lab.zip.drop')}</span>
+                <span className="font-mono text-[10px] text-[#9BA09A]">{t('lab.zip.note')}</span>
                 <input
                   type="file"
                   accept=".zip,application/zip"
@@ -655,7 +670,7 @@ export function CodeStudio({ intent, onHome }: { intent: LabIntent; onHome: () =
             {error && (
               <div className="mt-3 flex items-start gap-2 p-2.5 rounded border border-[#D64218]/60 bg-[#D64218]/10 font-mono text-[11px] text-[#FF9B7A]">
                 <span className="flex-1">{error}</span>
-                <button onClick={() => setError(null)} aria-label="Dismiss">
+                <button onClick={() => setError(null)} aria-label={t('lab.dismiss')}>
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>

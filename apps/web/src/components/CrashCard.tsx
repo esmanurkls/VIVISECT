@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { Autopsy } from '../engine/explain';
+import { useSettings } from '../settings';
 
 interface CrashCardProps {
   autopsy: Autopsy;
@@ -13,6 +14,7 @@ interface CrashCardProps {
 
 /** “Why did it collapse?” — one card, three short answers. */
 export function CrashCard({ autopsy, subject, tone, onClose, actions, children }: CrashCardProps) {
+  const { t } = useSettings();
   const color = tone === 'error' ? 'var(--vv-error, #D64218)' : tone === 'warning' ? '#FF9B42' : '#9BA09A';
   return (
     <div
@@ -23,12 +25,12 @@ export function CrashCard({ autopsy, subject, tone, onClose, actions, children }
         <div className="min-w-0">
           <div className="font-mono text-[10px] tracking-widest truncate" style={{ color }}>
             {subject}
-            {autopsy.line ? ` · line ${autopsy.line}` : ''}
+            {autopsy.line ? ` · ${t('card.line')} ${autopsy.line}` : ''}
           </div>
           <div className="font-display-tight text-2xl text-[#F2EFE9] leading-tight mt-0.5">{autopsy.title}</div>
         </div>
         {onClose && (
-          <button onClick={onClose} className="p-1 rounded text-[#9BA09A] hover:text-[#F2EFE9]" aria-label="Close">
+          <button onClick={onClose} className="p-1 rounded text-[#9BA09A] hover:text-[#F2EFE9]" aria-label={t('card.close')}>
             <X className="w-4 h-4" />
           </button>
         )}
@@ -36,17 +38,17 @@ export function CrashCard({ autopsy, subject, tone, onClose, actions, children }
 
       <dl className="mt-3 space-y-2.5 text-[13px] leading-relaxed">
         <div>
-          <dt className="font-mono text-[10px] tracking-widest text-[#9BA09A]">WHAT HAPPENED</dt>
+          <dt className="font-mono text-[10px] tracking-widest text-[#9BA09A]">{t('card.what')}</dt>
           <dd className="text-[#F2EFE9]/90">{autopsy.what}</dd>
         </div>
         {autopsy.why && (
           <div>
-            <dt className="font-mono text-[10px] tracking-widest text-[#9BA09A]">WHY</dt>
+            <dt className="font-mono text-[10px] tracking-widest text-[#9BA09A]">{t('card.why')}</dt>
             <dd className="text-[#F2EFE9]/80">{autopsy.why}</dd>
           </div>
         )}
         <div>
-          <dt className="font-mono text-[10px] tracking-widest text-[#A3B18A]">FIX</dt>
+          <dt className="font-mono text-[10px] tracking-widest text-[#A3B18A]">{t('card.fix')}</dt>
           <dd className="text-[#F2EFE9]/90">{autopsy.fix}</dd>
         </div>
       </dl>

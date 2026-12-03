@@ -6,6 +6,7 @@ import { Flame, Wrench, Sparkles, Info } from 'lucide-react';
 import { CodeBuilding } from './CodeBuilding';
 import { Atmosphere } from './Atmosphere';
 import { CrashCard } from '../components/CrashCard';
+import { useSettings } from '../settings';
 import type { BuildingStyle, Theme } from '../themes';
 import { ServiceTower } from './ServiceTower';
 import { ConduitPulses } from './ConduitPulses';
@@ -93,6 +94,8 @@ export function VivisectStage({
         : 'healthy';
 
   const fuelPct = Math.round(fuelLevel * 100);
+  const { t, lang } = useSettings();
+  const tr = lang === 'tr';
 
   const towers: Array<{
     name: string;
@@ -106,7 +109,7 @@ export function VivisectStage({
   }> = [
     {
       name: 'CheckoutService',
-      subtitle: activeFrame?.service === 'CheckoutService' ? activeFrame.stage : 'entry',
+      subtitle: activeFrame?.service === 'CheckoutService' ? activeFrame.stage : tr ? 'giriş' : 'entry',
       position: [-4.6, 0, 0],
       heightScale: 0.92,
       health: checkoutHealth,
@@ -116,7 +119,7 @@ export function VivisectStage({
     },
     {
       name: 'InventoryService',
-      subtitle: isInventoryError ? 'stock -1' : phase === 'HEALED' ? 'locked · stock 0' : 'stock 1',
+      subtitle: isInventoryError ? (tr ? 'stok -1' : 'stock -1') : phase === 'HEALED' ? (tr ? 'kilitli · stok 0' : 'locked · stock 0') : tr ? 'stok 1' : 'stock 1',
       position: [0, 0, 0],
       heightScale: 1.18,
       health: inventoryHealth,
@@ -126,7 +129,7 @@ export function VivisectStage({
     },
     {
       name: 'OrdersService',
-      subtitle: isInventoryError ? '2 accepted' : phase === 'HEALED' ? '1 accepted' : 'ledger',
+      subtitle: isInventoryError ? (tr ? '2 kabul' : '2 accepted') : phase === 'HEALED' ? (tr ? '1 kabul' : '1 accepted') : tr ? 'kayıt defteri' : 'ledger',
       position: [4.6, 0, 0],
       heightScale: 0.86,
       health: ordersHealth,
@@ -142,9 +145,9 @@ export function VivisectStage({
       {beforeRun && afterRun?.testPassed && (
         <div className="absolute top-3 left-3 z-20 pointer-events-none">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded bg-[#171819]/90 border border-[#2E3134] backdrop-blur-md font-mono text-[11px]">
-            <span className="text-[#FF6B42]">before: stock {beforeRun.finalStock}</span>
+            <span className="text-[#FF6B42]">{t('race.before', { n: beforeRun.finalStock })}</span>
             <span className="text-[#4B5056]">→</span>
-            <span className="text-[#A3B18A]">after: stock {afterRun.finalStock} · test passed</span>
+            <span className="text-[#A3B18A]">{t('race.after', { n: afterRun.finalStock })}</span>
           </div>
         </div>
       )}
@@ -152,7 +155,7 @@ export function VivisectStage({
       {/* Top-Right Fuel & Telemetry Pill */}
       <div className="absolute top-3 right-3 z-20 flex items-center gap-2 pointer-events-none">
         <div
-          title="Pumpkin fuel = system health"
+          title={t('lab.fuel')}
           className={`flex items-center gap-2 px-3 py-1.5 rounded border backdrop-blur-md font-mono text-[11px] ${
             fuelPct === 0
               ? 'bg-[#D64218]/20 border-[#D64218] text-[#FF6B42]'
@@ -173,23 +176,23 @@ export function VivisectStage({
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-[#171819]/90 border border-[#2E3134] hover:border-[#8B956E] text-[#9BA09A] hover:text-[#F2EFE9] font-mono text-[10px] transition-colors"
         >
           <Info className="w-3 h-3" />
-          Legend
+          {t('race.legend')}
         </button>
         {showLegend && (
           <div className="flex flex-wrap items-center gap-3 px-3 py-1.5 rounded bg-[#171819]/92 border border-[#2E3134] backdrop-blur-md font-mono text-[10px] text-[#9BA09A]">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#A3B18A]" />
-              Sage = Healthy / Test Passed
+              {t('race.legend.sage')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#FF6B42]" />
-              Firecracker = Active Race / Pulse
+              {t('race.legend.fire')}
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#D64218]" />
-              Pumpkin = Crash / Fracture
+              {t('race.legend.pumpkin')}
             </span>
-            <span>Height = Traffic | Trail = Fuel</span>
+            <span>{t('race.legend.height')}</span>
           </div>
         )}
       </div>
@@ -198,14 +201,14 @@ export function VivisectStage({
       {phase === 'FUEL_DEPLETED' && (
         <div className="absolute inset-x-0 bottom-14 z-30 flex justify-center px-4 pointer-events-none">
           <CrashCard
-            subject="INVENTORYSERVICE COLLAPSED"
+            subject={t('race.card.subject')}
             tone="error"
             autopsy={{
               buildingId: 'InventoryService',
-              title: 'Race condition',
-              what: `Two checkouts bought the last item: ${beforeRun?.acceptedCount ?? 2} orders accepted and stock ended at ${beforeRun?.finalStock ?? -1}.`,
-              why: 'InventoryService reads the stock, awaits the payment, then writes stock − 1. While the first request waits, the second reads the same stock value — both pass the check.',
-              fix: 'Make read → check → write atomic per SKU (withSkuLock), so the second request sees the updated stock and is rejected with 409.',
+              title: t('race.card.title'),
+              what: t('race.card.what', { accepted: beforeRun?.acceptedCount ?? 2, stock: beforeRun?.finalStock ?? -1 }),
+              why: t('race.card.why'),
+              fix: t('race.card.fix'),
               line: beforeRun?.firstInconsistency?.line ?? null,
               related: []
             }}
@@ -216,7 +219,7 @@ export function VivisectStage({
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded bg-[#8B956E] hover:bg-[#A3B18A] text-[#171819] font-mono text-xs font-bold transition-colors disabled:opacity-60"
               >
                 <Wrench className="w-3.5 h-3.5" />
-                {exorcising ? 'Applying patch & running test…' : 'Patch & verify with Kiro MCP'}
+                {exorcising ? t('race.patching') : t('race.patch')}
               </button>
             }
           />
@@ -228,7 +231,7 @@ export function VivisectStage({
         <div className="absolute inset-x-0 bottom-16 z-30 flex justify-center px-4 pointer-events-none">
           <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#171819]/92 border border-[#A3B18A] shadow-[0_0_30px_rgba(139,149,110,0.35)] font-mono text-xs text-[#A3B18A]">
             <Sparkles className="w-4 h-4" />
-            <span>Healed · test passed</span>
+            <span>{t('race.healed')}</span>
           </div>
         </div>
       )}

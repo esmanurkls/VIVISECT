@@ -1,3 +1,4 @@
+import { useSettings } from '../settings';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import type { CheckpointFrame, RunRecord } from '../types';
 
@@ -24,6 +25,7 @@ export function TimelineScrubber({
   onSwitchRunView,
   hasBeforeAndAfter
 }: TimelineScrubberProps) {
+  const { t } = useSettings();
   const frames: CheckpointFrame[] = activeRun?.frames ?? [];
   const safeMax = Math.max(25, maxDurationMs);
   const pct = Math.min(100, Math.max(0, (currentTimeMs / safeMax) * 100));
@@ -48,7 +50,7 @@ export function TimelineScrubber({
         <button
           onClick={() => onStep(-1)}
           className="p-2 rounded bg-[#202224] hover:bg-[#2a2d30] border border-[#2E3134] text-[#F2EFE9] transition-colors"
-          title="Step Back"
+          title={t('tl.back')}
         >
           <SkipBack className="w-3.5 h-3.5" />
         </button>
@@ -60,7 +62,7 @@ export function TimelineScrubber({
               ? 'bg-[#8B956E] hover:bg-[#A3B18A] border-[#A3B18A] text-[#171819]'
               : 'bg-[#FF6B42] hover:bg-[#ff7e59] border-[#FF6B42] text-[#171819]'
           }`}
-          title={isPlaying ? 'Pause Replay' : 'Play Replay'}
+          title={isPlaying ? t('tl.pause') : t('tl.play')}
         >
           {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
         </button>
@@ -68,7 +70,7 @@ export function TimelineScrubber({
         <button
           onClick={() => onStep(1)}
           className="p-2 rounded bg-[#202224] hover:bg-[#2a2d30] border border-[#2E3134] text-[#F2EFE9] transition-colors"
-          title="Step Forward"
+          title={t('tl.fwd')}
         >
           <SkipForward className="w-3.5 h-3.5" />
         </button>
@@ -79,11 +81,11 @@ export function TimelineScrubber({
         <div className="font-mono text-xs font-semibold text-[#F2EFE9]">
           t = {currentTimeMs.toFixed(2)} ms{' '}
           <span className={isHealed ? 'text-[#A3B18A]' : firstError ? 'text-[#FF6B42]' : 'text-[#9BA09A]'}>
-            — {isHealed ? 'TEST PASSED' : firstError ? 'CRASH CAPTURED' : 'STANDBY'}
+            — {isHealed ? t('tl.passed') : firstError ? t('tl.crash') : t('tl.standby')}
           </span>
         </div>
         <div className="flex items-center gap-2 mt-1 font-mono text-[10px] text-[#9BA09A]">
-          <span>WINDOW 00.00 – {safeMax.toFixed(2)} ms</span>
+          <span>{t('tl.window', { max: safeMax.toFixed(2) })}</span>
           {hasBeforeAndAfter && onSwitchRunView && (
             <div className="flex items-center gap-1 ml-1">
               <button
@@ -94,7 +96,7 @@ export function TimelineScrubber({
                     : 'border-[#2E3134] text-[#9BA09A]'
                 }`}
               >
-                Before
+                {t('tl.before')}
               </button>
               <button
                 onClick={() => onSwitchRunView('after')}
@@ -104,7 +106,7 @@ export function TimelineScrubber({
                     : 'border-[#2E3134] text-[#9BA09A]'
                 }`}
               >
-                After
+                {t('tl.after')}
               </button>
             </div>
           )}
@@ -165,7 +167,7 @@ export function TimelineScrubber({
           value={Math.min(safeMax, currentTimeMs)}
           onChange={(e) => onSeek(Number(e.target.value))}
           className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-30"
-          aria-label="Timeline Replay Scrubber"
+          aria-label={t('tl.scrubber')}
         />
       </div>
     </footer>

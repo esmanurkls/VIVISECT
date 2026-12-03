@@ -2,9 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { ArrowRight, Code2, FileArchive, FlaskConical, Github, Play, ScanSearch, Skull, Building2 } from 'lucide-react';
 import { CityStage } from '../three/CityStage';
 import { DEMO_CITY } from '../three/demoCity';
-import { SettingsMenu, SoundToggle } from './SettingsMenu';
+import { LangToggle, SettingsMenu, SoundToggle } from './SettingsMenu';
 import { useSettings } from '../settings';
-import { SAMPLES } from '../engine/samples';
+import { SAMPLES, sampleName, sampleTagline } from '../engine/samples';
 import type { LabIntent } from './CodeStudio';
 
 /** Shows an image from /public/assets if the user dropped one in, otherwise the fallback. */
@@ -19,27 +19,27 @@ interface LandingProps {
 }
 
 export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
-  const { theme, buildingStyle, reducedMotion } = useSettings();
+  const { theme, buildingStyle, reducedMotion, lang, t } = useSettings();
   const [gh, setGh] = useState('');
 
   const steps = [
     {
       icon: <Code2 className="w-6 h-6" />,
       art: '/assets/step-feed.png',
-      title: 'Feed it code',
-      text: 'A snippet, a sample, a GitHub repo or a ZIP.'
+      title: t('how.1.title'),
+      text: t('how.1.text')
     },
     {
       icon: <Building2 className="w-6 h-6" />,
       art: '/assets/step-city.png',
-      title: 'Watch it run',
-      text: 'Functions and files rise as buildings. The pumpkin flies the execution path — its fuel is the system’s health.'
+      title: t('how.2.title'),
+      text: t('how.2.text')
     },
     {
       icon: <ScanSearch className="w-6 h-6" />,
       art: '/assets/step-autopsy.png',
-      title: 'Read the autopsy',
-      text: 'When a building collapses, click it: what happened, why, the exact line, and the fix.'
+      title: t('how.3.title'),
+      text: t('how.3.text')
     }
   ];
 
@@ -49,8 +49,9 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
       <nav className="fixed top-0 inset-x-0 z-40 h-14 px-5 flex items-center justify-between bg-gradient-to-b from-[#111214]/90 to-transparent">
         <span className="font-display-tight text-2xl tracking-wider">VIVISECT</span>
         <div className="flex items-center gap-2">
-          <a href="#how" className="hidden sm:inline px-3 py-1.5 font-mono text-[11px] text-[#9BA09A] hover:text-[#F2EFE9]">How it works</a>
-          <a href="#try" className="hidden sm:inline px-3 py-1.5 font-mono text-[11px] text-[#9BA09A] hover:text-[#F2EFE9]">Try it</a>
+          <a href="#how" className="hidden sm:inline px-3 py-1.5 font-mono text-[11px] text-[#9BA09A] hover:text-[#F2EFE9]">{t('nav.how')}</a>
+          <a href="#try" className="hidden sm:inline px-3 py-1.5 font-mono text-[11px] text-[#9BA09A] hover:text-[#F2EFE9]">{t('nav.try')}</a>
+          <LangToggle />
           <SoundToggle />
           <SettingsMenu />
         </div>
@@ -80,19 +81,20 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
         <div className="relative z-10 h-full max-w-6xl mx-auto px-6 flex flex-col justify-center">
           <OptionalArt src="/assets/hero-pumpkin.png" className="w-28 h-28 object-contain mb-4 drop-shadow-[0_0_30px_rgba(255,107,66,0.5)]" fallback={null} />
           <h1 className="font-display-tight text-6xl md:text-8xl leading-[0.92] max-w-3xl">
-            Your code
+            {t('hero.line1')}
             <br />
-            has <span style={{ color: theme.accent }}>ghosts.</span>
+            {t('hero.line2') && <>{t('hero.line2')} </>}
+            <span style={{ color: theme.accent }}>{t('hero.ghosts')}</span>
           </h1>
           <p className="mt-5 max-w-lg text-[15px] text-[#F2EFE9]/75 leading-relaxed">
-            Vivisect turns running code into a haunted 3D city. When something breaks, a building collapses — and tells you exactly why.
+            {t('hero.sub')}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#try" className="flex items-center gap-2 px-5 py-3 rounded-md font-mono text-sm font-bold text-[#171819] transition hover:brightness-110" style={{ background: theme.accent }}>
-              Start dissecting <ArrowRight className="w-4 h-4" />
+              {t('hero.cta')} <ArrowRight className="w-4 h-4" />
             </a>
             <button onClick={onOpenCase} className="flex items-center gap-2 px-5 py-3 rounded-md border border-[#F2EFE9]/25 hover:border-[#F2EFE9]/60 font-mono text-sm text-[#F2EFE9] transition-colors backdrop-blur-sm">
-              <Play className="w-4 h-4 fill-current" /> Watch a live race
+              <Play className="w-4 h-4 fill-current" /> {t('hero.watch')}
             </button>
           </div>
         </div>
@@ -100,7 +102,7 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
 
       {/* how it works */}
       <section id="how" className="max-w-6xl mx-auto px-6 py-24">
-        <h2 className="font-display-tight text-4xl md:text-5xl">How it works</h2>
+        <h2 className="font-display-tight text-4xl md:text-5xl">{t('how.title')}</h2>
         <div className="mt-10 grid md:grid-cols-3 gap-5">
           {steps.map((s, i) => (
             <div key={s.title} className="relative p-6 rounded-xl bg-[#171819] border border-[#2E3134]">
@@ -120,40 +122,40 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
           ))}
         </div>
         <div className="mt-8 grid sm:grid-cols-3 gap-3 font-mono text-[11px] text-[#9BA09A]">
-          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.healed }} /> healthy / healed</div>
-          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.warning }} /> risky — click to see why</div>
-          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.error }} /> collapsed — the autopsy waits inside</div>
+          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.healed }} /> {t('legend.healthy')}</div>
+          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.warning }} /> {t('legend.risky')}</div>
+          <div className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: theme.error }} /> {t('legend.collapsed')}</div>
         </div>
       </section>
 
       {/* try */}
       <section id="try" className="max-w-6xl mx-auto px-6 pb-24" data-spiders>
-        <h2 className="font-display-tight text-4xl md:text-5xl">Pick a specimen</h2>
+        <h2 className="font-display-tight text-4xl md:text-5xl">{t('try.title')}</h2>
 
         <div className="mt-10 grid lg:grid-cols-3 gap-5">
           {/* flagship */}
           <button onClick={onOpenCase} className="group text-left p-6 rounded-xl border bg-[#171819] transition-colors lg:row-span-2 flex flex-col" style={{ borderColor: theme.accent }}>
             <Skull className="w-7 h-7" style={{ color: theme.accent }} />
-            <div className="mt-4 font-mono text-[10px] tracking-widest" style={{ color: theme.accent }}>FLAGSHIP CASE</div>
-            <h3 className="mt-1 font-display-tight text-3xl">Two orders. One item.</h3>
+            <div className="mt-4 font-mono text-[10px] tracking-widest" style={{ color: theme.accent }}>{t('try.flag.kicker')}</div>
+            <h3 className="mt-1 font-display-tight text-3xl">{t('try.flag.title')}</h3>
             <p className="mt-3 text-sm text-[#F2EFE9]/65 leading-relaxed flex-1">
-              A real Node.js checkout race. Trigger it live, rewind to the divergence, patch it through Kiro MCP and prove it with <span className="font-mono">node --test</span>.
+              {t('try.flag.text')}
             </p>
             <span className="mt-6 inline-flex items-center gap-2 font-mono text-xs font-bold" style={{ color: theme.accent }}>
-              Open the case <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              {t('try.flag.open')} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </span>
           </button>
 
           {/* samples */}
           <div className="p-6 rounded-xl bg-[#171819] border border-[#2E3134] lg:col-span-2">
             <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-[#9BA09A]">
-              <FlaskConical className="w-4 h-4" /> SAMPLE SPECIMENS
+              <FlaskConical className="w-4 h-4" /> {t('try.samples')}
             </div>
             <div className="mt-4 grid sm:grid-cols-2 gap-2.5">
               {SAMPLES.map((s) => (
                 <button key={s.id} onClick={() => onOpenLab({ kind: 'sample', id: s.id })} className="text-left p-3.5 rounded-lg bg-[#131416] border border-[#2E3134] hover:border-[#9BA09A] transition-colors">
-                  <div className="font-mono text-[10px] tracking-widest" style={{ color: theme.accent }}>{s.tagline.toUpperCase()}</div>
-                  <div className="font-display-tight text-xl mt-0.5">{s.name}</div>
+                  <div className="font-mono text-[10px] tracking-widest" style={{ color: theme.accent }}>{sampleTagline(s, lang).toLocaleUpperCase(lang)}</div>
+                  <div className="font-display-tight text-xl mt-0.5">{sampleName(s, lang)}</div>
                 </button>
               ))}
             </div>
@@ -162,8 +164,8 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
           {/* own code */}
           <button onClick={() => onOpenLab({ kind: 'paste' })} className="text-left p-6 rounded-xl bg-[#171819] border border-[#2E3134] hover:border-[#9BA09A] transition-colors">
             <Code2 className="w-6 h-6 text-[#9BA09A]" />
-            <h3 className="mt-3 font-display-tight text-2xl">Your own code</h3>
-            <p className="mt-1.5 text-sm text-[#F2EFE9]/60">Paste JS / TS. It really runs, sandboxed in your browser.</p>
+            <h3 className="mt-3 font-display-tight text-2xl">{t('try.own.title')}</h3>
+            <p className="mt-1.5 text-sm text-[#F2EFE9]/60">{t('try.own.text')}</p>
           </button>
 
           {/* github + zip */}
@@ -184,12 +186,12 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
                   className="w-full pl-9 pr-3 py-2.5 rounded-md bg-[#0f1012] border border-[#2E3134] focus:border-[var(--vv-accent)] outline-none font-mono text-xs"
                 />
               </div>
-              <button type="submit" className="px-3 rounded-md font-mono text-xs font-bold text-[#171819]" style={{ background: theme.accent }} aria-label="Scan repository">
+              <button type="submit" className="px-3 rounded-md font-mono text-xs font-bold text-[#171819]" style={{ background: theme.accent }} aria-label={t('try.scan')}>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
             <label className="flex items-center justify-center gap-2 py-2.5 rounded-md border border-dashed border-[#2E3134] hover:border-[var(--vv-accent)] cursor-pointer font-mono text-xs text-[#9BA09A] hover:text-[#F2EFE9] transition-colors">
-              <FileArchive className="w-4 h-4" /> Upload a project .zip
+              <FileArchive className="w-4 h-4" /> {t('try.zip')}
               <input
                 type="file"
                 accept=".zip,application/zip"
@@ -200,12 +202,12 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
                 }}
               />
             </label>
-            <p className="font-mono text-[10px] text-[#9BA09A]">Whole projects get a static autopsy — every file becomes a building.</p>
+            <p className="font-mono text-[10px] text-[#9BA09A]">{t('try.project.note')}</p>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-[#2E3134] py-6 text-center font-mono text-[10px] tracking-widest text-[#4B5056]">KIROWEEN 2026 · FRANKENSTEIN · MIT</footer>
+      <footer className="border-t border-[#2E3134] py-6 text-center font-mono text-[10px] tracking-widest text-[#4B5056]">{t('footer')}</footer>
     </div>
   );
 }

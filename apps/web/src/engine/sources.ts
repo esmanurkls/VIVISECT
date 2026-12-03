@@ -12,6 +12,13 @@ export interface Project {
   skipped: number;
 }
 
+/** Error with a translatable code (see i18n keys err.*). */
+export class SourceError extends Error {
+  constructor(public code: 'rateLimit' | 'notFound' | 'status' | 'badUrl' | 'noCode', public detail = '') {
+    super(code);
+  }
+}
+
 const CODE_RE = /\.(m?js|cjs|jsx|ts|tsx|mts|cts)$/i;
 const SKIP_RE = /(^|\/)(node_modules|dist|build|out|coverage|vendor|\.next|\.nuxt|\.git|\.cache|public\/assets)(\/|$)|\.min\.js$|\.d\.ts$|\.bundle\.js$/i;
 export const MAX_FILES = 150;
@@ -39,15 +46,15 @@ export function parseGithubUrl(input: string): { owner: string; repo: string; br
 
 async function ghJson(url: string) {
   const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-  if (res.status === 403 || res.status === 429) throw new Error('GitHub rate limit reached (60 requests/hour without login). Try again later or upload a ZIP.');
-  if (res.status === 404) throw new Error('Repository not found. Only public repositories can be loaded.');
-  if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+  if (res.status === 403 || res.status === 429) throw new SourceError('rateLimit');
+  if (res.status === 404) throw new SourceError('notFound');
+  if (!res.ok) throw new SourceError('status', String(res.status));
   return res.json();
 }
 
 export async function loadGithub(input: string, onProgress?: (done: number, total: number) => void): Promise<Project> {
   const ref = parseGithubUrl(input);
-  if (!ref) throw new Error('That does not look like a GitHub repository link (github.com/owner/repo).');
+  if (!ref) throw new SourceError('badUrl');
   const { owner, repo } = ref;
   const branch = ref.branch ?? (await ghJson(`https://api.github.com/repos/${owner}/${repo}`)).default_branch;
   const tree = await ghJson(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
@@ -55,7 +62,7 @@ export async function loadGithub(input: string, onProgress?: (done: number, tota
     .filter((n) => n.type === 'blob' && isCodePath(n.path) && (n.size ?? 0) < MAX_FILE_BYTES)
     .filter((n) => !ref.subdir || n.path.startsWith(ref.subdir + '/'))
     .map((n) => ({ path: n.path, size: n.size ?? 0 }));
-  if (blobs.length === 0) throw new Error('No JavaScript / TypeScript files found in that repository.');
+  if (blobs.length === 0) throw new SourceError('noCode');
   const { chosen, skipped } = pick(blobs);
 
   const files: SourceFile[] = [];
@@ -82,7 +89,7 @@ export async function loadZip(file: File): Promise<Project> {
   const buf = new Uint8Array(await file.arrayBuffer());
   const entries = unzipSync(buf, { filter: (f) => isCodePath(f.name) && f.originalSize < MAX_FILE_BYTES });
   let items = Object.entries(entries).map(([path, data]) => ({ path, size: data.length, data }));
-  if (items.length === 0) throw new Error('No JavaScript / TypeScript files found in that ZIP.');
+  if (items.length === 0) throw new SourceError('noCode');
   // Strip a shared root folder (repo-main/...)
   const first = items[0].path.split('/')[0];
   if (items.every((i) => i.path.startsWith(first + '/'))) items = items.map((i) => ({ ...i, path: i.path.slice(first.length + 1) }));
