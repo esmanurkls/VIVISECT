@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Install Vitest and fast-check and add the test scripts": [
+      {
+        "executionId": "2a2e0557-dc4d-4053-9116-3767af00abe0",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796300555458
+      },
+      {
+        "executionId": "2a2e0557-dc4d-4053-9116-3767af00abe0",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796300741983
+      }
+    ],
+    "1.2 Create shared test helpers": [
+      {
+        "executionId": "2a2e0557-dc4d-4053-9116-3767af00abe0",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796300742460
+      },
+      {
+        "executionId": "2a2e0557-dc4d-4053-9116-3767af00abe0",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796300908494
+      }
+    ],
+    "1. Set up test tooling": [
+      {
+        "executionId": "2a2e0557-dc4d-4053-9116-3767af00abe0",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796300908716
+      }
+    ]
+  }
+}

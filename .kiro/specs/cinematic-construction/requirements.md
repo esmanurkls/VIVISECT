@@ -133,6 +133,8 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 11. WHEN a run with outcome `ok` finishes playback, THE Scene SHALL play the Healed_Ending: the Pumpkin's victory lap, then the wink, then the sleep.
 12. THE Code_Lab SHALL map its final phase for a run with outcome `ok` to the HEALED behaviour of the Pumpkin.
 13. IF the run outcome is not `ok`, THEN THE Scene SHALL NOT play the Healed_Ending.
+14. WHEN a Static_Scan completes AND no file Building has a finding of severity `error`, THE Scene SHALL play the Healed_Ending (victory lap, wink, sleep) and SHALL show no Building in the Healed_State.
+15. IF a Static_Scan completes with at least one file Building that has a finding of severity `error`, THEN THE Scene SHALL NOT play the victory lap.
 
 ### Requirement 6: Autopsy Card Anchored in 3D
 
@@ -230,6 +232,8 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 11. IF an Apply_Fix_Run has an outcome other than `ok`, THEN THE Scene SHALL NOT show the Healed_State.
 12. THE Code_Lab SHALL base the Healed_State on the real execution result of the fixed sample in the Sandbox, consistent with criterion 5.
 13. WHEN the user edits the source without starting a run, THE Code_Lab SHALL keep every Building out of the Healed_State.
+14. WHEN a run is an Apply_Fix_Run with outcome `ok` AND the function id of the Previous_Collapsed_Building is not created by the new run because the fix renamed or removed that function, THE Scene SHALL show the regular healthy ending, SHALL show no Building in the Healed_State and SHALL NOT show the Heal_Ring.
+15. WHEN the Scene rebuilds the Previous_Collapsed_Building in the Healed_State, THE Scene SHALL place the rebuilt Building at the position assigned by the City_Layout of the new run, which need not equal its position in the previous run.
 
 ### Requirement 12: Respect Settings
 
