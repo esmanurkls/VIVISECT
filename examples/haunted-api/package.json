@@ -1,0 +1,13 @@
+{
+  "name": "@vivisect/haunted-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/race.test.js",
+    "record": "node src/recordCase.js"
+  },
+  "dependencies": {
+    "@vivisect/probe": "*"
+  }
+}

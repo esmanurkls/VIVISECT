@@ -1,0 +1,923 @@
+{
+  "generatedAt": "2026-12-03T09:17:11.053Z",
+  "scenario": "Checkout -> Inventory -> Orders (Last-Item Race)",
+  "sku": "KIRO-LANTERN-01",
+  "before": {
+    "runId": "run_1796289430078",
+    "runType": "before",
+    "acceptedCount": 2,
+    "rejectedCount": 0,
+    "finalStock": -1,
+    "testPassed": false,
+    "durationMs": 71.92,
+    "frames": [
+      {
+        "id": "frame_1",
+        "seq": 1,
+        "runId": "run_1796289430078",
+        "tMs": 2.66,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "CheckoutService",
+        "stage": "receiveOrder",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "line": 10
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 10
+      },
+      {
+        "id": "frame_2",
+        "seq": 2,
+        "runId": "run_1796289430078",
+        "tMs": 13.45,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "CheckoutService",
+        "stage": "receiveOrder",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "line": 10
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 10
+      },
+      {
+        "id": "frame_3",
+        "seq": 3,
+        "runId": "run_1796289430078",
+        "tMs": 13.59,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "readStock",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 12
+        },
+        "status": "warning",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 12
+      },
+      {
+        "id": "frame_4",
+        "seq": 4,
+        "runId": "run_1796289430078",
+        "tMs": 13.6,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "awaitPayment",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 31
+        },
+        "status": "warning",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 31
+      },
+      {
+        "id": "frame_5",
+        "seq": 5,
+        "runId": "run_1796289430078",
+        "tMs": 27.91,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "readStock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 12
+        },
+        "status": "warning",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 12
+      },
+      {
+        "id": "frame_6",
+        "seq": 6,
+        "runId": "run_1796289430078",
+        "tMs": 27.94,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "awaitPayment",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 31
+        },
+        "status": "warning",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 31
+      },
+      {
+        "id": "frame_7",
+        "seq": 7,
+        "runId": "run_1796289430078",
+        "tMs": 43.33,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "writeStock",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "readStock": 1,
+          "afterStock": 0,
+          "line": 41
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 41
+      },
+      {
+        "id": "frame_8",
+        "seq": 8,
+        "runId": "run_1796289430078",
+        "tMs": 58.18,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "OrdersService",
+        "stage": "orderCreated",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": 0,
+          "totalOrders": 1,
+          "line": 16
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/OrdersService.js",
+        "line": 16
+      },
+      {
+        "id": "frame_9",
+        "seq": 9,
+        "runId": "run_1796289430078",
+        "tMs": 58.21,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "CheckoutService",
+        "stage": "checkoutComplete",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": 0,
+          "statusCode": 201,
+          "line": 34
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 34
+      },
+      {
+        "id": "frame_10",
+        "seq": 10,
+        "runId": "run_1796289430078",
+        "tMs": 58.27,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "writeStock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "readStock": 1,
+          "afterStock": -1,
+          "line": 41
+        },
+        "status": "error",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 41
+      },
+      {
+        "id": "frame_11",
+        "seq": 11,
+        "runId": "run_1796289430078",
+        "tMs": 73.88,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "OrdersService",
+        "stage": "orderCreated",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": -1,
+          "totalOrders": 2,
+          "line": 16
+        },
+        "status": "error",
+        "file": "examples/haunted-api/src/OrdersService.js",
+        "line": 16
+      },
+      {
+        "id": "frame_12",
+        "seq": 12,
+        "runId": "run_1796289430078",
+        "tMs": 73.91,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "CheckoutService",
+        "stage": "checkoutComplete",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": -1,
+          "statusCode": 201,
+          "line": 34
+        },
+        "status": "error",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 34
+      }
+    ],
+    "observedEvidence": [
+      "req_A read stock = 1 at t=13.59ms (InventoryService:12)",
+      "req_B read stock = 1 at t=27.91ms (InventoryService:12)",
+      "req_B wrote stock = -1 at t=58.27ms"
+    ],
+    "firstInconsistency": {
+      "service": "InventoryService",
+      "message": "InventoryService -> stock: -1",
+      "observedAtMs": 58.27,
+      "frameId": "frame_10",
+      "line": 41
+    },
+    "probableCause": "Non-atomic read-then-write across async await paymentGateway.authorize() boundary (TOCTOU race).",
+    "sourceExcerpt": {
+      "file": "examples/haunted-api/src/InventoryService.js",
+      "isPatched": false,
+      "lines": [
+        {
+          "line": 8,
+          "text": "  // VIVISECT_PATCH_START"
+        },
+        {
+          "line": 9,
+          "text": "  async reserve(sku, orderId) {"
+        },
+        {
+          "line": 10,
+          "text": "    const stock = await this.store.getStock(sku);"
+        },
+        {
+          "line": 11,
+          "text": "    this.probe.checkpoint("
+        },
+        {
+          "line": 12,
+          "text": "      'InventoryService',"
+        },
+        {
+          "line": 13,
+          "text": "      'readStock',"
+        },
+        {
+          "line": 14,
+          "text": "      { orderId, sku, stock, line: 12 },"
+        },
+        {
+          "line": 15,
+          "text": "      stock > 0 ? 'warning' : 'ok',"
+        },
+        {
+          "line": 16,
+          "text": "      { file: 'examples/haunted-api/src/InventoryService.js', line: 12 }"
+        },
+        {
+          "line": 17,
+          "text": "    );"
+        },
+        {
+          "line": 18,
+          "text": ""
+        },
+        {
+          "line": 19,
+          "text": "    if (stock < 1) {"
+        },
+        {
+          "line": 20,
+          "text": "      this.probe.checkpoint("
+        },
+        {
+          "line": 21,
+          "text": "        'InventoryService',"
+        },
+        {
+          "line": 22,
+          "text": "        'rejected',"
+        },
+        {
+          "line": 23,
+          "text": "        { orderId, sku, stock, reason: 'OUT_OF_STOCK', line: 21 },"
+        },
+        {
+          "line": 24,
+          "text": "        'ok',"
+        },
+        {
+          "line": 25,
+          "text": "        { file: 'examples/haunted-api/src/InventoryService.js', line: 21 }"
+        },
+        {
+          "line": 26,
+          "text": "      );"
+        },
+        {
+          "line": 27,
+          "text": "      return { accepted: false, reason: 'OUT_OF_STOCK', stock };"
+        },
+        {
+          "line": 28,
+          "text": "    }"
+        },
+        {
+          "line": 29,
+          "text": ""
+        },
+        {
+          "line": 30,
+          "text": "    // Yields event loop while a concurrent order can also read stock = 1"
+        },
+        {
+          "line": 31,
+          "text": "    this.probe.checkpoint("
+        },
+        {
+          "line": 32,
+          "text": "      'InventoryService',"
+        },
+        {
+          "line": 33,
+          "text": "      'awaitPayment',"
+        },
+        {
+          "line": 34,
+          "text": "      { orderId, sku, stock, line: 31 },"
+        },
+        {
+          "line": 35,
+          "text": "      'warning',"
+        },
+        {
+          "line": 36,
+          "text": "      { file: 'examples/haunted-api/src/InventoryService.js', line: 31 }"
+        },
+        {
+          "line": 37,
+          "text": "    );"
+        },
+        {
+          "line": 38,
+          "text": "    await this.paymentGateway.authorize(orderId);"
+        },
+        {
+          "line": 39,
+          "text": ""
+        },
+        {
+          "line": 40,
+          "text": "    const nextStock = await this.store.decrementStock(sku);"
+        },
+        {
+          "line": 41,
+          "text": "    const isNegative = nextStock < 0;"
+        },
+        {
+          "line": 42,
+          "text": ""
+        },
+        {
+          "line": 43,
+          "text": "    this.probe.checkpoint("
+        },
+        {
+          "line": 44,
+          "text": "      'InventoryService',"
+        },
+        {
+          "line": 45,
+          "text": "      'writeStock',"
+        },
+        {
+          "line": 46,
+          "text": "      { orderId, sku, readStock: stock, afterStock: nextStock, line: 41 },"
+        },
+        {
+          "line": 47,
+          "text": "      isNegative ? 'error' : 'ok',"
+        },
+        {
+          "line": 48,
+          "text": "      { file: 'examples/haunted-api/src/InventoryService.js', line: 41 }"
+        },
+        {
+          "line": 49,
+          "text": "    );"
+        },
+        {
+          "line": 50,
+          "text": ""
+        },
+        {
+          "line": 51,
+          "text": "    return { accepted: true, stock: nextStock };"
+        },
+        {
+          "line": 52,
+          "text": "  }"
+        },
+        {
+          "line": 53,
+          "text": "  // VIVISECT_PATCH_END"
+        }
+      ]
+    },
+    "testOutput": "TAP version 13\n# Subtest: two concurrent orders for the final stock unit must accept at most one and keep stock >= 0\nnot ok 1 - two concurrent orders for the final stock unit must accept at most one and keep stock >= 0\n  ---\n  duration_ms: 82.6416\n  type: 'test'\n  location: '.\\\\examples\\\\haunted-api\\\\test\\\\race.test.js:11:1'\n  failureType: 'testCodeFailure'\n  error: |-\n    Expected exactly 1 accepted order, got 2 (finalStock=-1)\n    \n    2 !== 1\n    \n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: 1\n  actual: 2\n  operator: 'strictEqual'\n  stack: |-\n    TestContext.<anonymous> (file:///./examples/haunted-api/test/race.test.js:15:10)\n    async Test.run (node:internal/test_runner/test:1054:7)\n    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 270.8444"
+  },
+  "after": {
+    "runId": "run_1796289430525",
+    "runType": "after",
+    "acceptedCount": 1,
+    "rejectedCount": 1,
+    "finalStock": 0,
+    "testPassed": true,
+    "durationMs": 61.57,
+    "frames": [
+      {
+        "id": "frame_1",
+        "seq": 1,
+        "runId": "run_1796289430525",
+        "tMs": 0.03,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "CheckoutService",
+        "stage": "receiveOrder",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "line": 10
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 10
+      },
+      {
+        "id": "frame_2",
+        "seq": 2,
+        "runId": "run_1796289430525",
+        "tMs": 0.34,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "acquireLock",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "lock": "ACQUIRED",
+          "line": 11
+        },
+        "status": "healed",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 11
+      },
+      {
+        "id": "frame_3",
+        "seq": 3,
+        "runId": "run_1796289430525",
+        "tMs": 13.01,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "CheckoutService",
+        "stage": "receiveOrder",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "line": 10
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 10
+      },
+      {
+        "id": "frame_4",
+        "seq": 4,
+        "runId": "run_1796289430525",
+        "tMs": 13.31,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "readStock",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 20
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 20
+      },
+      {
+        "id": "frame_5",
+        "seq": 5,
+        "runId": "run_1796289430525",
+        "tMs": 13.33,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "awaitPayment",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 1,
+          "line": 39
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 39
+      },
+      {
+        "id": "frame_6",
+        "seq": 6,
+        "runId": "run_1796289430525",
+        "tMs": 44.97,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "InventoryService",
+        "stage": "writeStock",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "readStock": 1,
+          "afterStock": 0,
+          "line": 49
+        },
+        "status": "healed",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 49
+      },
+      {
+        "id": "frame_7",
+        "seq": 7,
+        "runId": "run_1796289430525",
+        "tMs": 45.58,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "acquireLock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "lock": "ACQUIRED",
+          "line": 11
+        },
+        "status": "healed",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 11
+      },
+      {
+        "id": "frame_8",
+        "seq": 8,
+        "runId": "run_1796289430525",
+        "tMs": 61.17,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "OrdersService",
+        "stage": "orderCreated",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": 0,
+          "totalOrders": 1,
+          "line": 16
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/OrdersService.js",
+        "line": 16
+      },
+      {
+        "id": "frame_9",
+        "seq": 9,
+        "runId": "run_1796289430525",
+        "tMs": 61.25,
+        "traceId": "ord_A101",
+        "reqLabel": "req_A",
+        "service": "CheckoutService",
+        "stage": "checkoutComplete",
+        "snapshot": {
+          "orderId": "ord_A101",
+          "sku": "KIRO-LANTERN-01",
+          "afterStock": 0,
+          "statusCode": 201,
+          "line": 34
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 34
+      },
+      {
+        "id": "frame_10",
+        "seq": 10,
+        "runId": "run_1796289430525",
+        "tMs": 61.39,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "readStock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 0,
+          "line": 20
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 20
+      },
+      {
+        "id": "frame_11",
+        "seq": 11,
+        "runId": "run_1796289430525",
+        "tMs": 61.41,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "rejected",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 0,
+          "reason": "OUT_OF_STOCK",
+          "line": 29
+        },
+        "status": "healed",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 29
+      },
+      {
+        "id": "frame_12",
+        "seq": 12,
+        "runId": "run_1796289430525",
+        "tMs": 61.51,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "CheckoutService",
+        "stage": "checkoutRejected",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "stock": 0,
+          "statusCode": 409,
+          "line": 20
+        },
+        "status": "ok",
+        "file": "examples/haunted-api/src/CheckoutService.js",
+        "line": 20
+      }
+    ],
+    "observedEvidence": [
+      "req_A read stock = 1 at t=13.31ms (InventoryService:20)",
+      "req_B read stock = 0 at t=61.39ms (InventoryService:20)"
+    ],
+    "firstInconsistency": null,
+    "probableCause": "Serialized read-check-write using per-SKU mutex (withSkuLock).",
+    "sourceExcerpt": {
+      "file": "examples/haunted-api/src/InventoryService.js",
+      "isPatched": true,
+      "lines": [
+        {
+          "line": 8,
+          "text": "  // VIVISECT_PATCH_START"
+        },
+        {
+          "line": 9,
+          "text": "  async reserve(sku, orderId) {"
+        },
+        {
+          "line": 10,
+          "text": "    return this.store.withSkuLock(sku, async () => {"
+        },
+        {
+          "line": 11,
+          "text": "      this.probe.checkpoint("
+        },
+        {
+          "line": 12,
+          "text": "        'InventoryService',"
+        },
+        {
+          "line": 13,
+          "text": "        'acquireLock',"
+        },
+        {
+          "line": 14,
+          "text": "        { orderId, sku, lock: 'ACQUIRED', line: 11 },"
+        },
+        {
+          "line": 15,
+          "text": "        'healed',"
+        },
+        {
+          "line": 16,
+          "text": "        { file: 'examples/haunted-api/src/InventoryService.js', line: 11 }"
+        },
+        {
+          "line": 17,
+          "text": "      );"
+        },
+        {
+          "line": 18,
+          "text": ""
+        },
+        {
+          "line": 19,
+          "text": "      const stock = await this.store.getStock(sku);"
+        },
+        {
+          "line": 20,
+          "text": "      this.probe.checkpoint("
+        },
+        {
+          "line": 21,
+          "text": "        'InventoryService',"
+        },
+        {
+          "line": 22,
+          "text": "        'readStock',"
+        },
+        {
+          "line": 23,
+          "text": "        { orderId, sku, stock, line: 20 },"
+        },
+        {
+          "line": 24,
+          "text": "        'ok',"
+        },
+        {
+          "line": 25,
+          "text": "        { file: 'examples/haunted-api/src/InventoryService.js', line: 20 }"
+        },
+        {
+          "line": 26,
+          "text": "      );"
+        },
+        {
+          "line": 27,
+          "text": ""
+        },
+        {
+          "line": 28,
+          "text": "      if (stock < 1) {"
+        },
+        {
+          "line": 29,
+          "text": "        this.probe.checkpoint("
+        },
+        {
+          "line": 30,
+          "text": "          'InventoryService',"
+        },
+        {
+          "line": 31,
+          "text": "          'rejected',"
+        },
+        {
+          "line": 32,
+          "text": "          { orderId, sku, stock, reason: 'OUT_OF_STOCK', line: 29 },"
+        },
+        {
+          "line": 33,
+          "text": "          'healed',"
+        },
+        {
+          "line": 34,
+          "text": "          { file: 'examples/haunted-api/src/InventoryService.js', line: 29 }"
+        },
+        {
+          "line": 35,
+          "text": "        );"
+        },
+        {
+          "line": 36,
+          "text": "        return { accepted: false, reason: 'OUT_OF_STOCK', stock };"
+        },
+        {
+          "line": 37,
+          "text": "      }"
+        },
+        {
+          "line": 38,
+          "text": ""
+        },
+        {
+          "line": 39,
+          "text": "      this.probe.checkpoint("
+        },
+        {
+          "line": 40,
+          "text": "        'InventoryService',"
+        },
+        {
+          "line": 41,
+          "text": "        'awaitPayment',"
+        },
+        {
+          "line": 42,
+          "text": "        { orderId, sku, stock, line: 39 },"
+        },
+        {
+          "line": 43,
+          "text": "        'ok',"
+        },
+        {
+          "line": 44,
+          "text": "        { file: 'examples/haunted-api/src/InventoryService.js', line: 39 }"
+        },
+        {
+          "line": 45,
+          "text": "      );"
+        },
+        {
+          "line": 46,
+          "text": "      await this.paymentGateway.authorize(orderId);"
+        },
+        {
+          "line": 47,
+          "text": ""
+        },
+        {
+          "line": 48,
+          "text": "      const nextStock = await this.store.decrementStock(sku);"
+        },
+        {
+          "line": 49,
+          "text": ""
+        },
+        {
+          "line": 50,
+          "text": "      this.probe.checkpoint("
+        },
+        {
+          "line": 51,
+          "text": "        'InventoryService',"
+        },
+        {
+          "line": 52,
+          "text": "        'writeStock',"
+        },
+        {
+          "line": 53,
+          "text": "        { orderId, sku, readStock: stock, afterStock: nextStock, line: 49 },"
+        },
+        {
+          "line": 54,
+          "text": "        'healed',"
+        },
+        {
+          "line": 55,
+          "text": "        { file: 'examples/haunted-api/src/InventoryService.js', line: 49 }"
+        },
+        {
+          "line": 56,
+          "text": "      );"
+        },
+        {
+          "line": 57,
+          "text": ""
+        },
+        {
+          "line": 58,
+          "text": "      return { accepted: true, stock: nextStock };"
+        },
+        {
+          "line": 59,
+          "text": "    });"
+        },
+        {
+          "line": 60,
+          "text": "  }"
+        },
+        {
+          "line": 61,
+          "text": "  // VIVISECT_PATCH_END"
+        }
+      ]
+    },
+    "testOutput": "TAP version 13\n# Subtest: two concurrent orders for the final stock unit must accept at most one and keep stock >= 0\nok 1 - two concurrent orders for the final stock unit must accept at most one and keep stock >= 0\n  ---\n  duration_ms: 77.2882\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 312.5127"
+  }
+}

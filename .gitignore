@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.DS_Store
+*.log
+.env
+.env.local
+# IMPORTANT: Do NOT ignore .kiro/ — required at repository root for Kiroween 2026
+!.kiro/
+*.tsbuildinfo
+.vercel

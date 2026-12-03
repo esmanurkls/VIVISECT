@@ -1,0 +1,19 @@
+{
+  "name": "vivisect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vivisect — Live 3D Runtime Autopsy, Time-Travel Replay & Kiro MCP Self-Healing Engine (Kiroween 2026 - Frankenstein)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "examples/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=examples/haunted-api run start",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "test:race": "npm --workspace=examples/haunted-api test",
+    "record:case": "npm --workspace=examples/haunted-api run record",
+    "build:web": "npm --workspace=apps/web run build"
+  }
+}

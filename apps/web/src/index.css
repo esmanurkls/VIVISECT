@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Optional local drop-in for Not Beast font file in public/fonts/NotBeast.woff2 or .ttf */
+@font-face {
+  font-family: 'Not Beast';
+  src:
+    url('/fonts/NotBeast.woff2') format('woff2'),
+    url('/fonts/NotBeast.ttf') format('truetype'),
+    url('/fonts/NotBeast.otf') format('opentype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2e3134 #171819;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #171819;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2e3134;
+  border-radius: 3px;
+}
+
+.font-display-tight {
+  font-family: 'Not Beast', 'Anton', Impact, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+:root {
+  --vv-accent: #ff6b42;
+}
+
+/* Spider drops on its thread, hangs a moment, then fades away */
+.vv-spider {
+  animation-name: vv-spider-fade;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+.vv-thread {
+  height: 0;
+  animation-name: vv-thread-drop;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+.vv-body {
+  top: 0;
+  animation-name: vv-body-drop;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
+  animation-fill-mode: forwards;
+}
+@keyframes vv-thread-drop {
+  0% { height: 0; }
+  60% { height: var(--drop); }
+  100% { height: var(--drop); }
+}
+@keyframes vv-body-drop {
+  0% { transform: translateY(-6px) rotate(0deg); }
+  60% { transform: translateY(var(--drop)) rotate(-4deg); }
+  75% { transform: translateY(calc(var(--drop) - 5px)) rotate(4deg); }
+  100% { transform: translateY(var(--drop)) rotate(0deg); }
+}
+@keyframes vv-spider-fade {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.vv-rise {
+  animation: vv-rise 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes vv-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vv-spider, .vv-rise { animation: none !important; }
+}

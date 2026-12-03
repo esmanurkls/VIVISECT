@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "vivisect-mcp": {
+      "command": "node",
+      "args": ["packages/mcp-server/src/index.js"],
+      "env": {
+        "VIVISECT_ROOT": "."
+      },
+      "disabled": false,
+      "autoApprove": [
+        "get_crash_autopsy",
+        "verify_exorcism"
+      ]
+    }
+  }
+}

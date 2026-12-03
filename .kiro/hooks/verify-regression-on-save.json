@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Verify Race Regression on InventoryService Save",
+  "description": "Whenever InventoryService.js is edited, run the concurrency regression test and update the Vivisect autopsy dossier.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "examples/haunted-api/src/InventoryService.js",
+      "examples/haunted-api/src/CheckoutService.js"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "InventoryService or CheckoutService was modified. Run the regression test (`npm --workspace=examples/haunted-api test`) or call the `verify_exorcism` MCP tool to verify whether two concurrent orders against stock=1 now yield 1 accepted, 1 rejected, and finalStock=0."
+  }
+}
