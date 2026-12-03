@@ -11,17 +11,26 @@ const ROOT_DIR = resolve(__dirname, '../../..');
 const AUTOPSY_PATH = resolve(ROOT_DIR, '.vivisect/latest-autopsy.json');
 const RECORDED_CASE_PATH = resolve(ROOT_DIR, 'apps/web/src/data/recorded-case.json');
 
+/** Strip machine-specific absolute paths so the recording is portable and anonymous. */
+function relativizePaths(text) {
+  // Raw path, JSON-escaped backslashes (TAP output), and forward-slash form (file:// URLs)
+  const variants = new Set([ROOT_DIR, ROOT_DIR.replace(/\\/g, '\\\\'), ROOT_DIR.replace(/\\/g, '/')]);
+  let out = text;
+  for (const v of variants) out = out.split(v).join('.');
+  return out;
+}
+
 function runNodeTestCapture() {
   try {
     const stdout = execFileSync(process.execPath, ['--test', 'test/race.test.js'], {
       cwd: resolve(__dirname, '..'),
       encoding: 'utf8'
     });
-    return { passed: true, output: stdout.trim() };
+    return { passed: true, output: relativizePaths(stdout.trim()) };
   } catch (err) {
     return {
       passed: false,
-      output: `${err.stdout ?? ''}\n${err.stderr ?? ''}`.trim()
+      output: relativizePaths(`${err.stdout ?? ''}\n${err.stderr ?? ''}`.trim())
     };
   }
 }
