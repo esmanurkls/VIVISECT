@@ -378,6 +378,183 @@
         "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
         "timestamp": 1796328887267
       }
+    ],
+    "12.1 Add all new keys to `en` and `tr` in `src/i18n.ts`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329211821
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329766201
+      }
+    ],
+    "13.1 Extend `three/CodeBuilding.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329212440
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329766421
+      }
+    ],
+    "13.2 Extend `three/KiroLanternPumpkin.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329212743
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329766699
+      }
+    ],
+    "13.3 Create `three/CardAnchor.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329212919
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329766889
+      }
+    ],
+    "12.2 Write property test for i18n parity": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329776709
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330561188
+      }
+    ],
+    "13.4 Extend `three/CityStage.tsx` with construction props": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329776953
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330331033
+      }
+    ],
+    "14.1 Create `components/InputPanel.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329777495
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330331293
+      }
+    ],
+    "14.2 Create `components/AutopsyCard.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329777647
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330331420
+      }
+    ],
+    "14.3 Create `components/CodeViewer.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329777910
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330332153
+      }
+    ],
+    "13. Build the 3D scene components": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330331172
+      }
+    ],
+    "14.4 Create `components/LegendOverlay.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330334627
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330561462
+      }
+    ],
+    "14.5 Create `components/BuildingIndex.tsx`": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330335098
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330563305
+      }
+    ],
+    "14.6 Update `components/Landing.tsx` hero button": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330335591
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330723501
+      }
+    ],
+    "12. Add i18n keys": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330561298
+      }
+    ],
+    "14. Build the UI components": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330723588
+      }
+    ],
+    "15. Checkpoint - Scene and UI components": [
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796330741998
+      },
+      {
+        "executionId": "a48aa8e0-d76d-443e-a6f8-83bc786ea58a",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796331030309
+      }
     ]
   }
 }

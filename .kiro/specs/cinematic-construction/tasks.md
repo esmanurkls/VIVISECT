@@ -206,19 +206,19 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
 - [x] 11. Checkpoint - Pure modules
   - Run `npm run test:engine`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 12. Add i18n keys
-  - [ ] 12.1 Add all new keys to `en` and `tr` in `src/i18n.ts`
+- [x] 12. Add i18n keys
+  - [x] 12.1 Add all new keys to `en` and `tr` in `src/i18n.ts`
     - Panel (`panel.*`), `intro.skip`, `stage.*`, `state.*` including `state.scan.*`, `lab.healed.rebuilt` (with `{name}`), `card.*`, `viewer.*`, `legend.*` (`legend.toggle`, `legend.title`, `legend.unbuilt`, `legend.building`, `legend.ok`, `legend.risk`, `legend.fell`, `legend.rebuilt`, `legend.scanNote`), `index.label`
     - Use proper Turkish characters. Do not rename or remove existing keys
     - _Requirements: 3.7, 8.8, 8.9, 12.9, 12.10, 12.11, 13.1, 13.3, 13.7, 13.8, 13.9_
 
-  - [ ] 12.2 Write property test for i18n parity
+  - [x] 12.2 Write property test for i18n parity
     - Create `apps/web/test/i18n.test.ts` iterating over `DICT`; every `en` key exists in `tr` and the reverse, and every `{param}` placeholder matches
     - **Property 13: i18n parity**
     - **Validates: Requirements 12.9, 12.10**
 
-- [ ] 13. Build the 3D scene components
-  - [ ] 13.1 Extend `three/CodeBuilding.tsx`
+- [x] 13. Build the 3D scene components
+  - [x] 13.1 Extend `three/CodeBuilding.tsx`
     - Add optional `visual?: BuildingVisual` and `showLabel?: boolean`, with no behavior change when absent
     - Render scaffold lattice, floors rising from the ground, lights ramp with the style crown, in `cyber`, `gothic` and `manor`
     - Render crack overlay (`theme.error`) driven by `visual.crack`, and feed `visual.crumble` into the existing crumble. In Reduced_Motion use a static crack overlay and the final collapsed model
@@ -226,52 +226,52 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - Show the stage name or `state.healed` label only while `showLabel` is true. Take all text through props. No hardcoded hex values in new code
     - _Requirements: 4.6, 5.4, 5.6, 5.7, 5.9, 5.10, 11.9, 12.1, 12.2, 12.3, 12.4, 12.16, 13.2, 13.3, 13.6, 13.7, 13.8_
 
-  - [ ] 13.2 Extend `three/KiroLanternPumpkin.tsx`
+  - [x] 13.2 Extend `three/KiroLanternPumpkin.tsx`
     - Add optional `intro` (`{ pos, turn01 }`) and `followTarget` props. With `intro` set, skip phase logic and set yaw relative to the real camera position
     - With `followTarget` set, use it in the `RUNNING` branch. Leave the `COLLISION_CRUMBLING`, `FUEL_DEPLETED` and `HEALED` branches unchanged, and keep `RaceStudio` behavior identical when the props are absent
     - _Requirements: 3.1, 3.2, 4.7, 5.11, 5.12, 12.15, 14.1_
 
-  - [ ] 13.3 Create `three/CardAnchor.tsx`
+  - [x] 13.3 Create `three/CardAnchor.tsx`
     - Project the point above the failing building to screen pixels each frame and call `onAnchor` only when the position changes by 0.5 px or more
     - _Requirements: 6.1, 6.4_
 
-  - [ ] 13.4 Extend `three/CityStage.tsx` with construction props
+  - [x] 13.4 Extend `three/CityStage.tsx` with construction props
     - Add the optional `ConstructionProps` (`specs`, `visuals`, `focus`, `intro`, `labelFor`, `failingId`, `onAnchor`). Compute the layout once from `specs`, render a `CodeBuilding` only when its status is not `unbuilt`, and map status to `health` as in the design
     - With zero specs render only the empty Plot (fog, ground, grid, lights, `Atmosphere`) using theme colors. Guard empty arrays for flight and focus
     - Compute `anchors` for the intro pose, `followTarget` from `focus`, and `flightPoints` from building positions in creation order. Mount `CardAnchor`
     - Keep behavior unchanged when `construction` is absent
     - _Requirements: 2.1, 2.2, 2.3, 4.1, 4.7, 5.3, 8.5, 9.3, 12.1, 12.3, 14.1_
 
-- [ ] 14. Build the UI components
-  - [ ] 14.1 Create `components/InputPanel.tsx`
+- [x] 14. Build the UI components
+  - [x] 14.1 Create `components/InputPanel.tsx`
     - Centered panel with a WAI-ARIA tablist (Paste code, GitHub URL, ZIP, Samples), arrow-key navigation, collapse transition (none in Reduced_Motion), reopen button, `Esc` to collapse, visible focus indicator, spider decorations hidden when `spiders` is off
     - All text through `t()`
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 12.8, 12.9, 13.4_
 
-  - [ ] 14.2 Create `components/AutopsyCard.tsx`
+  - [x] 14.2 Create `components/AutopsyCard.tsx`
     - Title, what (Observed Evidence), why (Probable Cause), fix, buttons "Go to code", "Fix with Kiro" and "Proof", close control
     - Position with `clampToViewport` and a `ResizeObserver`. Mount an `aria-live="polite"` region announcing the title. Copy the Kiro_Fix_Prompt in a try/catch, with `card.copied` and `card.copyFailed` messages and the card staying open on failure
     - The Proof view lists recorded `enter` and `throw` events and the failing line (for scans, the file findings), labeled Observed Evidence. Scan results use scan wording. Not placed at the CrashCard position
     - _Requirements: 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 8.9, 11.4, 12.8, 12.9, 12.11, 13.4, 13.5_
 
-  - [ ] 14.3 Create `components/CodeViewer.tsx`
+  - [x] 14.3 Create `components/CodeViewer.tsx`
     - Read-only rows from `tokenizeLines`, gutter line numbers from the original source, highlighted failing row with `aria-current` and `aria-label` from `t()`, `scrollIntoView` (instant in Reduced_Motion), no highlight and start at line 1 when no line is known, `Esc` and close control
     - Highlight color comes from `theme.error`. For scans, show the selected file at its first error line
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 12.1, 13.4_
 
-  - [ ] 14.4 Create `components/LegendOverlay.tsx`
+  - [x] 14.4 Create `components/LegendOverlay.tsx`
     - Legend_Button plus a Legend hidden by default listing not yet built, under construction, healthy, risky, collapsed, and rebuilt and healed, each with an inline SVG shape and a text label. Use scan wording for scan runs
     - _Requirements: 8.9, 12.9, 13.1, 13.2, 13.9_
 
-  - [ ] 14.5 Create `components/BuildingIndex.tsx`
+  - [x] 14.5 Create `components/BuildingIndex.tsx`
     - Visually hidden list of buttons, one per existing building, with state text in the accessible name. `onFocus` and `onBlur` report the focused id, `Enter` selects. Unbuilt buildings have no button
     - _Requirements: 8.7, 8.8, 13.3, 13.4, 13.6, 13.8_
 
-  - [ ] 14.6 Update `components/Landing.tsx` hero button
+  - [x] 14.6 Update `components/Landing.tsx` hero button
     - Change "Start dissecting" from `<a href="#try">` to a `<button>` that calls `onOpenLab({ kind: 'paste' })`
     - _Requirements: 1.3_
 
-- [ ] 15. Checkpoint - Scene and UI components
+- [x] 15. Checkpoint - Scene and UI components
   - Run `npm run build:web` and `npm run test:engine`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 16. Integrate everything in `CodeStudio`

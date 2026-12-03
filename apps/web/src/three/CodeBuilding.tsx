@@ -4,6 +4,7 @@ import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { createBuildingFacadeTexture } from './proceduralTextures';
 import type { BuildingStyle, Theme } from '../themes';
+import type { BuildingVisual } from '../engine/schedule';
 
 export type BuildingHealth = 'healthy' | 'warning' | 'error' | 'healed' | 'idle';
 
@@ -24,6 +25,45 @@ interface CodeBuildingProps {
   alwaysShowLabel?: boolean;
   reducedMotion?: boolean;
   onSelect?: () => void;
+  /** Construction / collapse state from sceneAt. When absent the building renders exactly as before. */
+  visual?: BuildingVisual;
+  /** With isual: show the label only while true (hover, focus or selected, decided by the caller). */
+  showLabel?: boolean;
+  /** With isual: already-translated stage name or healed label, shown under the name while showLabel is true. */
+  stageLabel?: string;
+}
+
+const NUM_CRACKS = 12;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** Wireframe scaffold: 4 corner posts, floor rings and X braces on each face. */
+function latticeGeometry(w: number, h: number) {
+  const hw = w / 2;
+  const pts: number[] = [];
+  const seg = (a: number[], b: number[]) => pts.push(...a, ...b);
+  const corners = [
+    [-hw, -hw],
+    [hw, -hw],
+    [hw, hw],
+    [-hw, hw]
+  ];
+  for (const [x, z] of corners) seg([x, 0, z], [x, h, z]);
+  for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const [x1, z1] = corners[i];
+      const [x2, z2] = corners[(i + 1) % 4];
+      seg([x1, h * f, z1], [x2, h * f, z2]);
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    const [x1, z1] = corners[i];
+    const [x2, z2] = corners[(i + 1) % 4];
+    seg([x1, 0, z1], [x2, h, z2]);
+    seg([x2, 0, z2], [x1, h, z1]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  return g;
 }
 
 const facadeCache = new Map<string, THREE.CanvasTexture>();
@@ -50,7 +90,10 @@ export function CodeBuilding({
   sublabel,
   alwaysShowLabel = false,
   reducedMotion = false,
-  onSelect
+  onSelect,
+  visual,
+  showLabel: showLabelProp,
+  stageLabel
 }: CodeBuildingProps) {
   const [hovered, setHovered] = useState(false);
   const bodyRef = useRef<THREE.Group>(null);
@@ -90,20 +133,60 @@ export function CodeBuilding({
   const topH = style === 'gothic' ? height * 0.55 : style === 'manor' ? width * 0.75 : 0.18;
   const bodyH = Math.max(0.3, height - (style === 'cyber' ? 0 : topH * 0.4));
 
+  // --- Construction / collapse values (identity when isual is absent) ---
+  const vStatus = visual?.status;
+  const vStage = visual?.stage ?? null;
+  const vT = visual ? clamp01(visual.stageT) : 0;
+  const finished = vStatus === 'built' || vStatus === 'healed';
+  const failed = vStatus === 'collapsing' || vStatus === 'collapsed';
+  // Reduced motion shows the final collapsed model and a full crack overlay at once.
+  const staticFinal = !!visual && reducedMotion && failed;
+  const effCrumble = visual ? (staticFinal ? 1 : visual.crumble) : crumble;
+  const effCrack = visual ? (staticFinal ? 1 : visual.crack) : 0;
+  const rise = !visual || finished ? 1 : vStage === 'scaffold' || vStage === null ? 0 : vStage === 'floors' ? vT : 1;
+  const lightK = !visual || finished ? 1 : vStage === 'lights' ? vT : vStage === null || vStage === 'scaffold' || vStage === 'floors' ? 0 : 1;
+  const crownK = !visual || finished ? 1 : vStage === 'lights' ? clamp01(vT * 1.5) : 0;
+  const latticeH = !visual || finished || vStage === null ? 0 : vStage === 'scaffold' ? vT : 1;
+  const latticeOpacity = !visual || finished ? 0 : vStage === 'lights' ? 1 - vT : 0.9;
+  const latticeOn = !!visual && !finished && vStage !== null && latticeOpacity > 0.01 && latticeH > 0.01;
+  const bodyOn = !visual || rise > 0.01;
+  const crownOn = !visual || crownK > 0.01;
+  const lattice = useMemo(() => latticeGeometry(width + 0.08, bodyH), [width, bodyH]);
+  const cracks = useMemo(
+    () =>
+      Array.from({ length: NUM_CRACKS }, (_, i) => ({
+        face: i % 4,
+        x: (((i * 37) % 10) / 10 - 0.5) * width * 0.6,
+        y: Math.max(0.08, 0.85 - Math.floor(i / 4) * 0.27 - (i % 4) * 0.04),
+        angle: (i % 2 ? 1 : -1) * (0.5 + (i % 3) * 0.35),
+        len: Math.min(bodyH * 0.3, width * 0.7) * (0.7 + (i % 3) * 0.2)
+      })),
+    [width, bodyH]
+  );
+  const baseRepeatY = Math.max(0.6, height / 2.2);
+  const showBeacon = !!visual && (finished || vStatus === 'collapsed');
+  const crownH = style === 'cyber' ? 0.9 : style === 'gothic' ? topH + 0.25 : topH;
+  const beaconY = vStatus === 'collapsed' ? bodyH * 0.72 + 0.55 : bodyH + crownH + 0.35;
+
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
-    const c = THREE.MathUtils.clamp(crumble, 0, 1);
+    const c = THREE.MathUtils.clamp(effCrumble, 0, 1);
+    // Reduced motion with a scene state: set final transforms directly, no easing.
+    const f1 = visual && reducedMotion ? 1 : 0.12;
+    const f2 = visual && (reducedMotion || c < 0.001) ? 1 : 0.1;
+    if (visual) tex.repeat.y = baseRepeatY * Math.max(0.05, rise);
     const jitter = c > 0.05 && !reducedMotion ? Math.sin(t * 26 + position[0]) * 0.02 * c : 0;
     if (bodyRef.current) {
-      bodyRef.current.rotation.z = THREE.MathUtils.lerp(bodyRef.current.rotation.z, -c * 0.12 + jitter, 0.12);
-      bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, c * 0.05, 0.12);
-      bodyRef.current.scale.y = THREE.MathUtils.lerp(bodyRef.current.scale.y, 1 - c * 0.28, 0.1);
+      bodyRef.current.rotation.z = THREE.MathUtils.lerp(bodyRef.current.rotation.z, -c * 0.12 + jitter, f1);
+      bodyRef.current.rotation.x = THREE.MathUtils.lerp(bodyRef.current.rotation.x, c * 0.05, f1);
+      bodyRef.current.scale.y = THREE.MathUtils.lerp(bodyRef.current.scale.y, Math.max(0.001, rise) * (1 - c * 0.28), f2);
     }
     if (topRef.current) {
-      const targetY = bodyH * (1 - c * 0.28);
-      topRef.current.position.y = THREE.MathUtils.lerp(topRef.current.position.y, targetY - c * 0.25, 0.1);
-      topRef.current.position.x = THREE.MathUtils.lerp(topRef.current.position.x, c * width * 0.45, 0.1);
-      topRef.current.rotation.z = THREE.MathUtils.lerp(topRef.current.rotation.z, c * 0.55, 0.1);
+      const targetY = bodyH * rise * (1 - c * 0.28);
+      topRef.current.position.y = THREE.MathUtils.lerp(topRef.current.position.y, targetY - c * 0.25, f2);
+      topRef.current.position.x = THREE.MathUtils.lerp(topRef.current.position.x, c * width * 0.45, f2);
+      topRef.current.rotation.z = THREE.MathUtils.lerp(topRef.current.rotation.z, c * 0.55, f2);
+      if (visual) topRef.current.scale.setScalar(Math.max(0.001, crownK));
     }
     if (debrisRef.current) {
       debrisRef.current.visible = c > 0.08;
@@ -135,8 +218,10 @@ export function CodeBuilding({
     }
   });
 
-  const glow = (health === 'error' ? 2.2 : health === 'warning' ? 1.4 : 0.55) + activity * 0.9;
-  const showLabel = alwaysShowLabel || hovered || selected;
+  const glow = ((health === 'error' ? 2.2 : health === 'warning' ? 1.4 : 0.55) + activity * 0.9) * lightK;
+  const showLabel = visual ? !!showLabelProp : alwaysShowLabel || hovered || selected;
+  const labelSub = visual ? stageLabel ?? sublabel : sublabel;
+  const subVisible = visual ? !!labelSub : !!sublabel && (hovered || selected || health === 'error');
 
   return (
     <group
@@ -175,7 +260,38 @@ export function CodeBuilding({
       </instancedMesh>
 
       {/* Body */}
-      <group ref={bodyRef} position={[0, 0.1, 0]}>
+      {latticeOn && (
+        <group position={[0, 0.1, 0]} scale={[1, Math.max(0.001, latticeH), 1]}>
+          <lineSegments geometry={lattice}>
+            <lineBasicMaterial color={theme.warning} transparent opacity={latticeOpacity} toneMapped={false} />
+          </lineSegments>
+          {[
+            [-1, -1],
+            [1, -1],
+            [-1, 1],
+            [1, 1]
+          ].map(([sx, sz], i) => (
+            <mesh key={i} position={[(sx * (width + 0.08)) / 2, bodyH / 2, (sz * (width + 0.08)) / 2]}>
+              <boxGeometry args={[0.04, bodyH, 0.04]} />
+              <meshBasicMaterial color={theme.warning} transparent opacity={latticeOpacity} toneMapped={false} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      <group ref={bodyRef} position={[0, 0.1, 0]} visible={bodyOn}>
+        {visual &&
+          effCrack > 0 &&
+          cracks.map((c, i) =>
+            i < Math.ceil(effCrack * NUM_CRACKS) ? (
+              <group key={i} rotation={[0, (c.face * Math.PI) / 2, 0]}>
+                <mesh position={[c.x, bodyH * c.y, width / 2 + 0.015]} rotation={[0, 0, c.angle]}>
+                  <boxGeometry args={[c.len, 0.03, 0.012]} />
+                  <meshBasicMaterial color={theme.error} transparent opacity={Math.min(1, 0.35 + effCrack * 0.65)} toneMapped={false} />
+                </mesh>
+              </group>
+            ) : null
+          )}
         <mesh position={[0, bodyH / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[width, bodyH, width]} />
           <meshStandardMaterial
@@ -224,7 +340,7 @@ export function CodeBuilding({
       </group>
 
       {/* Roof / crown (falls off on collapse) */}
-      <group ref={topRef} position={[0, bodyH, 0]}>
+      <group ref={topRef} position={[0, bodyH, 0]} visible={crownOn}>
         {style === 'cyber' && (
           <>
             <mesh position={[0, 0.12, 0]}>
@@ -275,6 +391,37 @@ export function CodeBuilding({
         )}
       </group>
 
+      {showBeacon && (
+        <group position={[0, beaconY, 0]}>
+          {health === 'error' ? (
+            <>
+              {[Math.PI / 4, -Math.PI / 4].map((a) => (
+                <mesh key={a} rotation={[0, 0, a]}>
+                  <boxGeometry args={[0.5, 0.07, 0.07]} />
+                  <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.8} toneMapped={false} />
+                </mesh>
+              ))}
+            </>
+          ) : health === 'warning' ? (
+            <mesh>
+              <coneGeometry args={[0.16, 0.3, 4]} />
+              <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.8} toneMapped={false} />
+            </mesh>
+          ) : (
+            <mesh>
+              <sphereGeometry args={[0.12, 16, 16]} />
+              <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.8} toneMapped={false} />
+            </mesh>
+          )}
+          {vStatus === 'healed' && (
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.34, 0.035, 8, 32]} />
+              <meshBasicMaterial color={theme.healed} toneMapped={false} />
+            </mesh>
+          )}
+        </group>
+      )}
+
       {showLabel && (
         <Html position={[0, height + 0.9, 0]} center distanceFactor={12} style={{ pointerEvents: 'none', userSelect: 'none' }}>
           <div
@@ -282,9 +429,9 @@ export function CodeBuilding({
             style={{ backgroundColor: 'rgba(17,18,20,0.88)', borderColor: health === 'error' ? theme.error : '#2E3134' }}
           >
             <div className="font-mono text-[11px] font-semibold text-[#F2EFE9]">{label}</div>
-            {sublabel && (hovered || selected || health === 'error') && (
+            {subVisible && (
               <div className="font-mono text-[9px] uppercase tracking-wider" style={{ color: accent }}>
-                {sublabel}
+                {labelSub}
               </div>
             )}
           </div>

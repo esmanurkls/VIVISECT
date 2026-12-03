@@ -6,6 +6,9 @@ import { CodeBuilding, type BuildingHealth } from './CodeBuilding';
 import { KiroLanternPumpkin } from './KiroLanternPumpkin';
 import { Atmosphere } from './Atmosphere';
 import { layoutCity } from '../engine/layout';
+import { CardAnchor, type AnchorPoint } from './CardAnchor';
+import type { BuildingSpec } from '../engine/timeline';
+import type { BuildingVisual, IntroPose, SceneState } from '../engine/schedule';
 import type { ScenePhase } from '../types';
 import type { BuildingStyle, Theme } from '../themes';
 
@@ -19,6 +22,37 @@ export interface CityBuilding {
   health: BuildingHealth;
   crumble: number;
   activity: number;
+}
+
+type V3t = [number, number, number];
+
+/** Optional props that drive the cinematic construction scene (Code Lab). */
+export interface ConstructionProps {
+  /** All buildings of the run, in creation order. Layout input; layout depends on this only. */
+  specs: BuildingSpec[];
+  /** From sceneAt. A building is rendered only when its status is not 'unbuilt'. */
+  visuals: Map<string, BuildingVisual>;
+  /** What the pumpkin follows while running. */
+  focus: SceneState['focus'];
+  /** Intro pose (from introPoseAt using introAnchors), or null outside the intro. */
+  intro: IntroPose | null;
+  /** Already translated label text for a building, or null to hide its label. */
+  labelFor: (id: string) => string | null;
+  /** Failing building id; the card anchor is projected above it. */
+  failingId: string | null;
+  onAnchor?: (p: AnchorPoint) => void;
+}
+
+/** Camera distance used by CityStage for a given layout radius. */
+export const camDistFor = (radius: number) => Math.max(10, radius * 2.1);
+
+/** Start and hold points for introPoseAt. The hold point is in front of the default camera. */
+export function introAnchors(radius: number): { start: { x: number; y: number; z: number }; hold: { x: number; y: number; z: number } } {
+  const d = camDistFor(radius);
+  return {
+    start: { x: -radius - 3, y: 5, z: -radius * 0.5 },
+    hold: { x: 0, y: 1.9, z: d * 0.4 }
+  };
 }
 
 interface CityStageProps {
@@ -36,6 +70,8 @@ interface CityStageProps {
   alwaysShowLabels?: boolean;
   interactive?: boolean;
   autoRotate?: boolean;
+  /** Cinematic construction mode (Code Lab). When absent the stage renders exactly as before. */
+  construction?: ConstructionProps;
 }
 
 export { layoutCity };
@@ -54,13 +90,23 @@ export function CityStage({
   reducedMotion,
   alwaysShowLabels = false,
   interactive = true,
-  autoRotate = false
+  autoRotate = false,
+  construction
 }: CityStageProps) {
-  const { placed, radius } = useMemo(() => layoutCity(buildings), [buildings]);
+  const specs = construction?.specs;
+  // Construction layout depends on specs only, so status changes never move buildings.
+  const specLayout = useMemo(() => (specs ? layoutCity(specs) : null), [specs]);
+  const legacyLayout = useMemo(() => (specs ? null : layoutCity(buildings)), [specs, buildings]);
+  const placedSpecs = specLayout?.placed ?? [];
+  const placedLegacy = legacyLayout?.placed ?? [];
+  const radius = specLayout?.radius ?? legacyLayout?.radius ?? 4;
+  const placed: Array<{ id: string; x: number; z: number; height: number; district: string }> = specLayout ? placedSpecs : placedLegacy;
   const byId = useMemo(() => new Map(placed.map((p) => [p.id, p])), [placed]);
+  const specOrder = useMemo(() => (specs ? specs.map((sp) => sp.id) : null), [specs]);
 
   const flight = useMemo(() => {
-    const pts = tour
+    const ids = specOrder ?? tour;
+    const pts = ids
       .map((id) => byId.get(id))
       .filter(Boolean)
       .map((p) => [p!.x, p!.height + 1.3, p!.z + 0.6] as [number, number, number]);
@@ -69,15 +115,43 @@ export function CityStage({
       return [[-r, 3, r * 0.4], ...pts, [r, 3.2, r * 0.3]] as Array<[number, number, number]>;
     }
     return pts;
-  }, [tour, byId, radius]);
+  }, [specOrder, tour, byId, radius]);
 
+  const stallId = construction ? construction.failingId : focusId;
   const focus = useMemo<[number, number, number]>(() => {
-    const p = focusId ? byId.get(focusId) : null;
+    const p = stallId ? byId.get(stallId) : null;
     return p ? [p.x, Math.max(1.2, p.height * 0.6), p.z] : [0, 1.8, 0];
-  }, [focusId, byId]);
+  }, [stallId, byId]);
+
+  const cFocus = construction?.focus;
+  const followTarget = useMemo<V3t | null>(() => {
+    if (!cFocus) return null;
+    if (cFocus.kind === 'building') {
+      const p = byId.get(cFocus.id);
+      return p ? [p.x, p.height + 1.3, p.z] : null;
+    }
+    if (cFocus.kind === 'district') {
+      const ps = placed.filter((p) => p.district === cFocus.district);
+      if (ps.length === 0) return null;
+      const cx = ps.reduce((a, p) => a + p.x, 0) / ps.length;
+      const cz = ps.reduce((a, p) => a + p.z, 0) / ps.length;
+      const top = Math.max(...ps.map((p) => p.height));
+      return [cx, top + 1.8, cz];
+    }
+    return null;
+  }, [cFocus, byId, placed]);
+
+  const failingId = construction?.failingId ?? null;
+  const anchorTarget = useMemo<V3t | null>(() => {
+    const p = failingId ? byId.get(failingId) : null;
+    return p ? [p.x, p.height + 0.9, p.z] : null;
+  }, [failingId, byId]);
+
+  const ci = construction?.intro;
+  const introProp = ci ? { pos: [ci.x, ci.y, ci.z] as V3t, turn01: ci.turn01 } : null;
 
   const rest = useMemo<[number, number, number]>(() => [0, 0.58, Math.min(radius * 0.55 + 1.6, radius + 1)], [radius]);
-  const camDist = Math.max(10, radius * 2.1);
+  const camDist = camDistFor(radius);
 
   return (
     <Canvas
@@ -120,7 +194,46 @@ export function CityStage({
       </mesh>
       <gridHelper args={[Math.ceil(radius * 3 + 12), Math.ceil(radius * 3 + 12), theme.grid[0], theme.grid[1]]} position={[0, 0.012, 0]} />
 
-      {placed.map((b) => (
+      {construction
+        ? placedSpecs.map((b) => {
+            const v = construction.visuals.get(b.id);
+            if (!v || v.status === 'unbuilt') return null;
+            const health: BuildingHealth =
+              v.status === 'building'
+                ? 'idle'
+                : v.status === 'built'
+                  ? b.worst === 'error' || b.worst === 'warning'
+                    ? 'warning'
+                    : 'healthy'
+                  : v.status === 'healed'
+                    ? 'healed'
+                    : 'error';
+            const text = construction.labelFor(b.id);
+            return (
+              <CodeBuilding
+                key={b.id}
+                position={[b.x, 0, b.z]}
+                height={b.height}
+                width={b.width}
+                style={style}
+                theme={theme}
+                health={health}
+                crumble={v.crumble}
+                activity={v.status === 'building' ? 0.6 : 1}
+                selected={selectedId === b.id}
+                label={b.label ?? text ?? ''}
+                alwaysShowLabel={false}
+                reducedMotion={reducedMotion}
+                onSelect={interactive ? () => onSelect?.(b.id) : undefined}
+                visual={v}
+                showLabel={text !== null}
+                stageLabel={text ?? undefined}
+              />
+            );
+          })
+        : null}
+
+      {!construction && placedLegacy.map((b) => (
         <CodeBuilding
           key={b.id}
           position={[b.x, 0, b.z]}
@@ -148,7 +261,11 @@ export function CityStage({
         flightPoints={flight}
         focus={focus}
         rest={rest}
+        intro={introProp}
+        followTarget={followTarget}
       />
+
+      {construction && <CardAnchor target={anchorTarget} onAnchor={construction.onAnchor} />}
 
       <OrbitControls
         enablePan={false}

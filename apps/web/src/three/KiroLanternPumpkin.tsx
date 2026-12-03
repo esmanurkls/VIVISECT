@@ -103,6 +103,19 @@ interface KiroLanternPumpkinProps {
   focus?: V3;
   /** Landing pad for the sleep pose. */
   rest?: V3;
+  /**
+   * Cinematic intro override. When set, phase logic is skipped: the pumpkin goes to `pos`
+   * and yaws relative to the real camera. turn01: 0 faces the camera, 1 shows its back to it.
+   */
+  intro?: { pos: V3; turn01: number } | null;
+  /** In RUNNING, fly to this point (above the building under construction) instead of the flight curve. */
+  followTarget?: V3 | null;
+}
+
+/** Lerp an angle along the shortest arc. */
+function lerpAngle(from: number, to: number, k: number) {
+  const d = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  return from + d * k;
 }
 
 /**
@@ -116,7 +129,9 @@ export function KiroLanternPumpkin({
   reducedMotion = false,
   flightPoints = DEFAULT_FLIGHT,
   focus = [0, 1.85, 0],
-  rest = [0, 0.58, 2.35]
+  rest = [0, 0.58, 2.35],
+  intro = null,
+  followTarget = null
 }: KiroLanternPumpkinProps) {
   const bodyGeo = usePumpkinGeometry();
   const stemGeo = useStemGeometry();
@@ -161,20 +176,39 @@ export function KiroLanternPumpkin({
     let rightEyeScaleY = 1;
     let isSleeping = false;
     let glowIntensity = 2.4;
+    let introYaw: number | null = null;
 
-    if (phase === 'PREVIEW_HEALTHY') {
+    if (intro) {
+      // Cinematic intro: position from the caller, yaw relative to the real camera (face points along +Z).
+      targetPos.set(intro.pos[0], intro.pos[1], intro.pos[2]);
+      const cam = state.camera.position;
+      introYaw = Math.atan2(cam.x - intro.pos[0], cam.z - intro.pos[2]) + Math.PI * intro.turn01;
+      targetRotY = introYaw;
+      glowIntensity = 2.4;
+    } else if (phase === 'PREVIEW_HEALTHY') {
       // Trailer glide high above intact skyline
       const orbitAngle = t * 0.35 * motion;
       targetPos.set(Math.sin(orbitAngle) * 3.8, 3.9 + Math.sin(t * 1.4) * 0.18 * motion, Math.cos(orbitAngle) * 1.6);
       targetRotY = Math.cos(orbitAngle) * 0.45;
       glowIntensity = 2.2;
     } else if (phase === 'RUNNING') {
-      const p = THREE.MathUtils.clamp(progress, 0.02, 0.96);
-      flightCurve.getPointAt(p, targetPos);
-      targetPos.y += Math.sin(t * 4.5) * 0.14 * motion;
-      const tangent = flightCurve.getTangentAt(p);
-      targetRotY = Math.atan2(tangent.x, tangent.z);
-      targetRotZ = -tangent.x * 0.18;
+      if (followTarget) {
+        targetPos.set(followTarget[0], followTarget[1], followTarget[2]);
+        targetPos.y += Math.sin(t * 4.5) * 0.14 * motion;
+        const dx = targetPos.x - grp.position.x;
+        const dz = targetPos.z - grp.position.z;
+        // Face the direction of travel; keep the current heading when (nearly) arrived.
+        introYaw = Math.hypot(dx, dz) > 0.15 ? Math.atan2(dx, dz) : grp.rotation.y;
+        targetRotY = introYaw;
+        targetRotZ = -THREE.MathUtils.clamp(dx, -2, 2) * 0.09;
+      } else {
+        const p = THREE.MathUtils.clamp(progress, 0.02, 0.96);
+        flightCurve.getPointAt(p, targetPos);
+        targetPos.y += Math.sin(t * 4.5) * 0.14 * motion;
+        const tangent = flightCurve.getTangentAt(p);
+        targetRotY = Math.atan2(tangent.x, tangent.z);
+        targetRotZ = -tangent.x * 0.18;
+      }
       glowIntensity = 2.6;
     } else if (phase === 'COLLISION_CRUMBLING' || phase === 'FUEL_DEPLETED') {
       // Stalled next to crumbling Inventory tower with sputtering eyes
@@ -231,7 +265,11 @@ export function KiroLanternPumpkin({
     }
 
     grp.position.lerp(targetPos, reducedMotion ? 0.25 : 0.1);
-    grp.rotation.y = THREE.MathUtils.lerp(grp.rotation.y, targetRotY, 0.12);
+    // Camera/travel-relative yaws use the shortest arc; all other paths keep the original lerp.
+    grp.rotation.y =
+      introYaw !== null
+        ? lerpAngle(grp.rotation.y, targetRotY, reducedMotion ? 0.5 : 0.12)
+        : THREE.MathUtils.lerp(grp.rotation.y, targetRotY, 0.12);
     grp.rotation.z = THREE.MathUtils.lerp(grp.rotation.z, targetRotZ, 0.12);
 
     if (leftEyeRef.current) {

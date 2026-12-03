@@ -90,9 +90,9 @@ export function Landing({ onOpenCase, onOpenLab }: LandingProps) {
             {t('hero.sub')}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href="#try" className="flex items-center gap-2 px-5 py-3 rounded-md font-mono text-sm font-bold text-[#171819] transition hover:brightness-110" style={{ background: theme.accent }}>
+            <button type="button" onClick={() => onOpenLab({ kind: 'paste' })} className="flex items-center gap-2 px-5 py-3 rounded-md font-mono text-sm font-bold text-[#171819] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--vv-accent)] focus-visible:ring-offset-2" style={{ background: theme.accent, '--tw-ring-offset-color': theme.ground } as React.CSSProperties}>
               {t('hero.cta')} <ArrowRight className="w-4 h-4" />
-            </a>
+            </button>
             <button onClick={onOpenCase} className="flex items-center gap-2 px-5 py-3 rounded-md border border-[#F2EFE9]/25 hover:border-[#F2EFE9]/60 font-mono text-sm text-[#F2EFE9] transition-colors backdrop-blur-sm">
               <Play className="w-4 h-4 fill-current" /> {t('hero.watch')}
             </button>
