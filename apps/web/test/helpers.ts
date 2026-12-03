@@ -82,7 +82,13 @@ export const arbRun: fc.Arbitrary<SnippetRun> = fc
         durationMs: fc.integer({ min: 0, max: 7000 })
       })
       .map(({ report, outcome, events, failureId, failureLine, stack, logs, durationMs }): SnippetRun => {
-        const traced: TraceEvent[] = events.map((e, i) => ({ t: i, ...e }));
+        // Real instrumentation cannot throw inside a function before it entered: drop such events.
+        const entered = new Set<string>();
+        const realistic = events.filter((e) => {
+          if (e.k === 'enter') entered.add(e.id);
+          return e.k !== 'throw' || entered.has(e.id);
+        });
+        const traced: TraceEvent[] = realistic.map((e, i) => ({ t: i, ...e }));
         const failure: RunFailure | null =
           outcome === 'ok'
             ? null

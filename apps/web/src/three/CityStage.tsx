@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { CodeBuilding, type BuildingHealth } from './CodeBuilding';
 import { KiroLanternPumpkin } from './KiroLanternPumpkin';
 import { Atmosphere } from './Atmosphere';
+import { layoutCity } from '../engine/layout';
 import type { ScenePhase } from '../types';
 import type { BuildingStyle, Theme } from '../themes';
 
@@ -37,60 +38,7 @@ interface CityStageProps {
   autoRotate?: boolean;
 }
 
-interface Placed extends CityBuilding {
-  x: number;
-  z: number;
-}
-
-/** Districts become blocks separated by streets; blocks wrap into rows. */
-export function layoutCity(buildings: CityBuilding[]): { placed: Placed[]; radius: number } {
-  const groups = new Map<string, CityBuilding[]>();
-  for (const b of buildings) {
-    if (!groups.has(b.district)) groups.set(b.district, []);
-    groups.get(b.district)!.push(b);
-  }
-  const blocks = [...groups.values()].sort((a, b) => b.length - a.length);
-  const cell = 2.0;
-  const street = 1.6;
-  const sized = blocks.map((items) => {
-    const cols = Math.ceil(Math.sqrt(items.length));
-    const rows = Math.ceil(items.length / cols);
-    return { items, cols, rows, w: cols * cell, d: rows * cell };
-  });
-  const totalArea = sized.reduce((s, b) => s + (b.w + street) * (b.d + street), 0);
-  const maxRowW = Math.max(sized[0]?.w ?? cell, Math.sqrt(totalArea) * 1.35);
-
-  const placed: Placed[] = [];
-  let cx = 0;
-  let cz = 0;
-  let rowD = 0;
-  for (const b of sized) {
-    if (cx > 0 && cx + b.w > maxRowW) {
-      cx = 0;
-      cz += rowD + street;
-      rowD = 0;
-    }
-    b.items.forEach((item, i) => {
-      const col = i % b.cols;
-      const row = Math.floor(i / b.cols);
-      placed.push({ ...item, x: cx + col * cell + cell / 2, z: cz + row * cell + cell / 2 });
-    });
-    cx += b.w + street;
-    rowD = Math.max(rowD, b.d);
-  }
-  const minX = Math.min(...placed.map((p) => p.x));
-  const maxX = Math.max(...placed.map((p) => p.x));
-  const minZ = Math.min(...placed.map((p) => p.z));
-  const maxZ = Math.max(...placed.map((p) => p.z));
-  const ox = (minX + maxX) / 2;
-  const oz = (minZ + maxZ) / 2;
-  placed.forEach((p) => {
-    p.x -= ox;
-    p.z -= oz;
-  });
-  const radius = Math.max(4, Math.hypot(maxX - minX, maxZ - minZ) / 2);
-  return { placed, radius };
-}
+export { layoutCity };
 
 export function CityStage({
   buildings,

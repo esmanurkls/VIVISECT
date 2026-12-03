@@ -388,7 +388,7 @@ const tr: Record<StringKey, string> = {
   'err.noCode': 'JavaScript / TypeScript dosyası bulunamadı.'
 };
 
-const DICT: Record<Lang, Record<StringKey, string>> = { en, tr };
+export const DICT: Record<Lang, Record<StringKey, string>> = { en, tr };
 
 export function translate(lang: Lang, key: StringKey, params?: Record<string, string | number>): string {
   let s = DICT[lang][key] ?? en[key];

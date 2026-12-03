@@ -31,6 +31,353 @@
         "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
         "timestamp": 1796300908716
       }
+    ],
+    "2.1 Create `engine/layout.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326723828
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326997109
+      }
+    ],
+    "3.1 Create `engine/scanOrder.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326724023
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327000851
+      }
+    ],
+    "4.1 Create `engine/timeline.ts` types and event classification": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326724325
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327001138
+      }
+    ],
+    "6.1 Create `engine/anchor.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326724489
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327001981
+      }
+    ],
+    "7.1 Create `engine/highlight.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796326725145
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327002234
+      }
+    ],
+    "3. Implement scan ordering": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327000971
+      }
+    ],
+    "6. Implement anchor clamping": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327002082
+      }
+    ],
+    "8.1 Create `audio/cues.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327002514
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327128458
+      }
+    ],
+    "9.1 Escape U+2028 and U+2029 in ids in `engine/instrument.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327005328
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327129263
+      }
+    ],
+    "10. Export the i18n dictionaries": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327014037
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327129523
+      }
+    ],
+    "2.2 Write property test for non-overlapping Footprints": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327138938
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327453713
+      }
+    ],
+    "2.3 Write property test for layout stability": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327139776
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327455313
+      }
+    ],
+    "4.2 Implement `buildSnippetTimeline`, `resolveHealedId` and `nextLastCollapsed`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327140186
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327455750
+      }
+    ],
+    "5.1 Create `engine/schedule.ts` intro plan and `buildSchedule`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327140335
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327458672
+      }
+    ],
+    "9.2 Write property test for line-count preservation": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327140673
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327460155
+      }
+    ],
+    "2. Implement the pure City_Layout": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327455466
+      }
+    ],
+    "9. Make the Instrumenter escape line separators": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327460297
+      }
+    ],
+    "7.2 Write unit tests for the highlighter": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327460610
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327655275
+      }
+    ],
+    "8.3 Write unit tests for `CueBatcher`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327460851
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327655501
+      }
+    ],
+    "8.4 Add new cue methods to `audio/sfx.ts`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327461084
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327655683
+      }
+    ],
+    "4.3 Implement `buildScanTimeline`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327462581
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327654988
+      }
+    ],
+    "7. Implement the code highlighter": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327655352
+      }
+    ],
+    "8. Implement SFX cue selection": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327655797
+      }
+    ],
+    "5.2 Implement `sceneAt`, `introPoseAt`, `LabPhase` and `pumpkinPhaseOf`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327678755
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327917000
+      }
+    ],
+    "4.4 Write property test for build order": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327939824
+      },
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328886644
+      }
+    ],
+    "4.6 Write unit tests for timelines": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327940166
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328220323
+      }
+    ],
+    "5.3 Write property test for collapse timing": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327941622
+      },
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328634608
+      },
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328887173
+      }
+    ],
+    "5.9 Write unit tests for `sceneAt` and `pumpkinPhaseOf`": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796327941795
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328220492
+      }
+    ],
+    "11. Checkpoint - Pure modules": [
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328220639
+      },
+      {
+        "executionId": "fca09891-d697-47e9-80b4-3170793b6d1c",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328237746
+      },
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328893609
+      },
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796329027757
+      }
+    ],
+    "4. Implement the timeline": [
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328886803
+      }
+    ],
+    "5. Implement the schedule and scene state": [
+      {
+        "executionId": "41441951-11ef-4cad-9576-ec68c93ca997",
+        "chatSessionId": "sess_3875fff0-970b-4771-99f9-7c4e4c9e4097",
+        "timestamp": 1796328887267
+      }
     ]
   }
 }

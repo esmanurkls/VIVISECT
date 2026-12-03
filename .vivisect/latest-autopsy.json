@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-03T09:18:06.516Z",
+  "generatedAt": "2026-12-03T20:18:31.296Z",
   "scenario": "Checkout -> Inventory -> Orders (Last-Item Race)",
   "status": "FAILED",
   "firstInconsistency": {
     "service": "InventoryService",
     "message": "InventoryService -> stock: -1",
-    "observedAtMs": 51.68,
-    "frameId": "frame_8",
+    "observedAtMs": 53.25,
+    "frameId": "frame_10",
     "line": 41
   },
   "observedEvidence": [
-    "req_A read stock = 1 at t=21.15ms (InventoryService:12)",
-    "req_B read stock = 1 at t=21.4ms (InventoryService:12)",
-    "req_B wrote stock = -1 at t=51.68ms"
+    "req_A read stock = 1 at t=7.12ms (InventoryService:12)",
+    "req_B read stock = 1 at t=16.89ms (InventoryService:12)",
+    "req_B wrote stock = -1 at t=53.25ms"
   ],
   "probableCause": "Non-atomic read-then-write across async await paymentGateway.authorize() boundary (TOCTOU race).",
   "sourceExcerpt": {
@@ -206,19 +206,19 @@
     ]
   },
   "beforeRun": {
-    "runId": "run_1796289486435",
+    "runId": "run_1796329111219",
     "runType": "before",
     "acceptedCount": 2,
     "rejectedCount": 0,
     "finalStock": -1,
     "testPassed": false,
-    "durationMs": 63.64,
+    "durationMs": 59.08,
     "frames": [
       {
         "id": "frame_1",
         "seq": 1,
-        "runId": "run_1796289486435",
-        "tMs": 2.02,
+        "runId": "run_1796329111219",
+        "tMs": 1.51,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "CheckoutService",
@@ -235,8 +235,8 @@
       {
         "id": "frame_2",
         "seq": 2,
-        "runId": "run_1796289486435",
-        "tMs": 4.35,
+        "runId": "run_1796329111219",
+        "tMs": 7.04,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "CheckoutService",
@@ -253,8 +253,8 @@
       {
         "id": "frame_3",
         "seq": 3,
-        "runId": "run_1796289486435",
-        "tMs": 21.15,
+        "runId": "run_1796329111219",
+        "tMs": 7.12,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -272,8 +272,8 @@
       {
         "id": "frame_4",
         "seq": 4,
-        "runId": "run_1796289486435",
-        "tMs": 21.18,
+        "runId": "run_1796329111219",
+        "tMs": 7.14,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -291,8 +291,8 @@
       {
         "id": "frame_5",
         "seq": 5,
-        "runId": "run_1796289486435",
-        "tMs": 21.4,
+        "runId": "run_1796329111219",
+        "tMs": 16.89,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "InventoryService",
@@ -310,8 +310,8 @@
       {
         "id": "frame_6",
         "seq": 6,
-        "runId": "run_1796289486435",
-        "tMs": 21.42,
+        "runId": "run_1796329111219",
+        "tMs": 17.02,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "InventoryService",
@@ -329,8 +329,8 @@
       {
         "id": "frame_7",
         "seq": 7,
-        "runId": "run_1796289486435",
-        "tMs": 51.42,
+        "runId": "run_1796329111219",
+        "tMs": 28.26,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -349,28 +349,8 @@
       {
         "id": "frame_8",
         "seq": 8,
-        "runId": "run_1796289486435",
-        "tMs": 51.68,
-        "traceId": "ord_B102",
-        "reqLabel": "req_B",
-        "service": "InventoryService",
-        "stage": "writeStock",
-        "snapshot": {
-          "orderId": "ord_B102",
-          "sku": "KIRO-LANTERN-01",
-          "readStock": 1,
-          "afterStock": -1,
-          "line": 41
-        },
-        "status": "error",
-        "file": "examples/haunted-api/src/InventoryService.js",
-        "line": 41
-      },
-      {
-        "id": "frame_9",
-        "seq": 9,
-        "runId": "run_1796289486435",
-        "tMs": 65.08,
+        "runId": "run_1796329111219",
+        "tMs": 44.09,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "OrdersService",
@@ -387,10 +367,10 @@
         "line": 16
       },
       {
-        "id": "frame_10",
-        "seq": 10,
-        "runId": "run_1796289486435",
-        "tMs": 65.12,
+        "id": "frame_9",
+        "seq": 9,
+        "runId": "run_1796329111219",
+        "tMs": 44.12,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "CheckoutService",
@@ -407,10 +387,30 @@
         "line": 34
       },
       {
+        "id": "frame_10",
+        "seq": 10,
+        "runId": "run_1796329111219",
+        "tMs": 53.25,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "writeStock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "readStock": 1,
+          "afterStock": -1,
+          "line": 41
+        },
+        "status": "error",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 41
+      },
+      {
         "id": "frame_11",
         "seq": 11,
-        "runId": "run_1796289486435",
-        "tMs": 65.18,
+        "runId": "run_1796329111219",
+        "tMs": 59.99,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "OrdersService",
@@ -429,8 +429,8 @@
       {
         "id": "frame_12",
         "seq": 12,
-        "runId": "run_1796289486435",
-        "tMs": 65.19,
+        "runId": "run_1796329111219",
+        "tMs": 60.08,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "CheckoutService",
@@ -448,26 +448,26 @@
       }
     ],
     "observedEvidence": [
-      "req_A read stock = 1 at t=21.15ms (InventoryService:12)",
-      "req_B read stock = 1 at t=21.4ms (InventoryService:12)",
-      "req_B wrote stock = -1 at t=51.68ms"
+      "req_A read stock = 1 at t=7.12ms (InventoryService:12)",
+      "req_B read stock = 1 at t=16.89ms (InventoryService:12)",
+      "req_B wrote stock = -1 at t=53.25ms"
     ]
   },
   "afterRun": null,
   "latestRun": {
-    "runId": "run_1796289486435",
+    "runId": "run_1796329111219",
     "runType": "before",
     "acceptedCount": 2,
     "rejectedCount": 0,
     "finalStock": -1,
     "testPassed": false,
-    "durationMs": 63.64,
+    "durationMs": 59.08,
     "frames": [
       {
         "id": "frame_1",
         "seq": 1,
-        "runId": "run_1796289486435",
-        "tMs": 2.02,
+        "runId": "run_1796329111219",
+        "tMs": 1.51,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "CheckoutService",
@@ -484,8 +484,8 @@
       {
         "id": "frame_2",
         "seq": 2,
-        "runId": "run_1796289486435",
-        "tMs": 4.35,
+        "runId": "run_1796329111219",
+        "tMs": 7.04,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "CheckoutService",
@@ -502,8 +502,8 @@
       {
         "id": "frame_3",
         "seq": 3,
-        "runId": "run_1796289486435",
-        "tMs": 21.15,
+        "runId": "run_1796329111219",
+        "tMs": 7.12,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -521,8 +521,8 @@
       {
         "id": "frame_4",
         "seq": 4,
-        "runId": "run_1796289486435",
-        "tMs": 21.18,
+        "runId": "run_1796329111219",
+        "tMs": 7.14,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -540,8 +540,8 @@
       {
         "id": "frame_5",
         "seq": 5,
-        "runId": "run_1796289486435",
-        "tMs": 21.4,
+        "runId": "run_1796329111219",
+        "tMs": 16.89,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "InventoryService",
@@ -559,8 +559,8 @@
       {
         "id": "frame_6",
         "seq": 6,
-        "runId": "run_1796289486435",
-        "tMs": 21.42,
+        "runId": "run_1796329111219",
+        "tMs": 17.02,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "InventoryService",
@@ -578,8 +578,8 @@
       {
         "id": "frame_7",
         "seq": 7,
-        "runId": "run_1796289486435",
-        "tMs": 51.42,
+        "runId": "run_1796329111219",
+        "tMs": 28.26,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "InventoryService",
@@ -598,28 +598,8 @@
       {
         "id": "frame_8",
         "seq": 8,
-        "runId": "run_1796289486435",
-        "tMs": 51.68,
-        "traceId": "ord_B102",
-        "reqLabel": "req_B",
-        "service": "InventoryService",
-        "stage": "writeStock",
-        "snapshot": {
-          "orderId": "ord_B102",
-          "sku": "KIRO-LANTERN-01",
-          "readStock": 1,
-          "afterStock": -1,
-          "line": 41
-        },
-        "status": "error",
-        "file": "examples/haunted-api/src/InventoryService.js",
-        "line": 41
-      },
-      {
-        "id": "frame_9",
-        "seq": 9,
-        "runId": "run_1796289486435",
-        "tMs": 65.08,
+        "runId": "run_1796329111219",
+        "tMs": 44.09,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "OrdersService",
@@ -636,10 +616,10 @@
         "line": 16
       },
       {
-        "id": "frame_10",
-        "seq": 10,
-        "runId": "run_1796289486435",
-        "tMs": 65.12,
+        "id": "frame_9",
+        "seq": 9,
+        "runId": "run_1796329111219",
+        "tMs": 44.12,
         "traceId": "ord_A101",
         "reqLabel": "req_A",
         "service": "CheckoutService",
@@ -656,10 +636,30 @@
         "line": 34
       },
       {
+        "id": "frame_10",
+        "seq": 10,
+        "runId": "run_1796329111219",
+        "tMs": 53.25,
+        "traceId": "ord_B102",
+        "reqLabel": "req_B",
+        "service": "InventoryService",
+        "stage": "writeStock",
+        "snapshot": {
+          "orderId": "ord_B102",
+          "sku": "KIRO-LANTERN-01",
+          "readStock": 1,
+          "afterStock": -1,
+          "line": 41
+        },
+        "status": "error",
+        "file": "examples/haunted-api/src/InventoryService.js",
+        "line": 41
+      },
+      {
         "id": "frame_11",
         "seq": 11,
-        "runId": "run_1796289486435",
-        "tMs": 65.18,
+        "runId": "run_1796329111219",
+        "tMs": 59.99,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "OrdersService",
@@ -678,8 +678,8 @@
       {
         "id": "frame_12",
         "seq": 12,
-        "runId": "run_1796289486435",
-        "tMs": 65.19,
+        "runId": "run_1796329111219",
+        "tMs": 60.08,
         "traceId": "ord_B102",
         "reqLabel": "req_B",
         "service": "CheckoutService",
@@ -697,9 +697,9 @@
       }
     ],
     "observedEvidence": [
-      "req_A read stock = 1 at t=21.15ms (InventoryService:12)",
-      "req_B read stock = 1 at t=21.4ms (InventoryService:12)",
-      "req_B wrote stock = -1 at t=51.68ms"
+      "req_A read stock = 1 at t=7.12ms (InventoryService:12)",
+      "req_B read stock = 1 at t=16.89ms (InventoryService:12)",
+      "req_B wrote stock = -1 at t=53.25ms"
     ]
   }
 }

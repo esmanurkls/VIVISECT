@@ -207,6 +207,58 @@ class Sfx {
     });
   }
 
+  /** Cue: a building starts rising. Short low rumble with a rising knock. */
+  buildStart() {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.enabled) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(90, t);
+    o.frequency.exponentialRampToValueAtTime(180, t + 0.25);
+    this.env(g, t, 0.1, 0.02, 0.3);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + 0.4);
+  }
+
+  /** Cue: a building finishes rising. Two-note settle. */
+  buildDone() {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.enabled) return;
+    const t = ctx.currentTime;
+    [392, 587.33].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      const s = t + i * 0.08;
+      this.env(g, s, 0.08, 0.01, 0.35);
+      o.connect(g).connect(this.master!);
+      o.start(s);
+      o.stop(s + 0.5);
+    });
+  }
+
+  /** Cue: execution begins. Rising filtered-noise sweep. */
+  executionStart() {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.enabled) return;
+    const t = ctx.currentTime;
+    const n = this.noise()!;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 2;
+    f.frequency.setValueAtTime(400, t);
+    f.frequency.exponentialRampToValueAtTime(1800, t + 0.35);
+    const g = ctx.createGain();
+    this.env(g, t, 0.12, 0.08, 0.3);
+    n.connect(f).connect(g).connect(this.master);
+    n.start(t);
+    n.stop(t + 0.6);
+  }
+
   wink() {
     const ctx = this.ctx;
     if (!ctx || !this.master || !this.enabled) return;

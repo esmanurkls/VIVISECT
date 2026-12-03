@@ -24,26 +24,26 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - Add one smoke test in `apps/web/test/smoke.test.ts` that confirms the runner executes in Node
     - _Requirements: 15.2, 15.3, 15.4, 15.5_
 
-- [ ] 2. Implement the pure City_Layout
-  - [ ] 2.1 Create `engine/layout.ts`
+- [x] 2. Implement the pure City_Layout
+  - [x] 2.1 Create `engine/layout.ts`
     - Move `layoutCity` out of `three/CityStage.tsx` and re-export it from `CityStage.tsx` so `Landing.tsx` and `demoCity.ts` still compile
     - Input is only `{ id, district, width }`. Add `footprintOf`, `footprintsOverlap`, `PLINTH_PAD = 0.35`
     - Use `cell = max(2.0, widestFootprint + 0.15)`, tie-break equal blocks by district name, return `{ placed: [], radius: 4 }` for empty input
     - `radius` must contain every Footprint corner
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 2.2 Write property test for non-overlapping Footprints
+  - [x] 2.2 Write property test for non-overlapping Footprints
     - Create `apps/web/test/layout.nooverlap.test.ts`
     - **Property 3: No overlapping Footprints**
     - **Validates: Requirements 9.1, 9.2, 9.6**
 
-  - [ ] 2.3 Write property test for layout stability
+  - [x] 2.3 Write property test for layout stability
     - Create `apps/web/test/layout.stability.test.ts`
     - **Property 4: Layout stability**
     - **Validates: Requirements 9.3, 9.4, 9.5**
 
-- [ ] 3. Implement scan ordering
-  - [ ] 3.1 Create `engine/scanOrder.ts`
+- [x] 3. Implement scan ordering
+  - [x] 3.1 Create `engine/scanOrder.ts`
     - Export `scanOrder(files, districtOf)`: sort by path with code-unit comparison, group by district in order of first appearance, keep path order inside a district
     - _Requirements: 8.1, 8.2_
 
@@ -57,13 +57,13 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 8: Scan order is a permutation**
     - **Validates: Requirements 8.1**
 
-- [ ] 4. Implement the timeline
-  - [ ] 4.1 Create `engine/timeline.ts` types and event classification
+- [x] 4. Implement the timeline
+  - [x] 4.1 Create `engine/timeline.ts` types and event classification
     - Export `TOP_ID`, `BuildingKind`, `BuildingSpec`, `Step`, `Timeline`
     - Implement `classifyEvents(events, functionIds)`: an `enter` event is ignored when its id is not in `functionIds`. The result depends only on events and ids
     - _Requirements: 4.5, 4.11, 4.12, 11.1_
 
-  - [ ] 4.2 Implement `buildSnippetTimeline`, `resolveHealedId` and `nextLastCollapsed`
+  - [x] 4.2 Implement `buildSnippetTimeline`, `resolveHealedId` and `nextLastCollapsed`
     - Create buildings in first-enter order restricted to declared ids, with sizes from the existing `CodeStudio` formulas
     - Choose the Failing_Building per D7, place the collapse at the first `throw` (or after the last event), truncate later builds, apply the interrupt rule (D5)
     - Handle `ok` with an empty trace (single top-level building), failure outside a function, and `syntax` (top-level building collapses at once)
@@ -71,13 +71,13 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - Implement the pure reducer `nextLastCollapsed(prev, event)` for D14
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.8, 4.9, 4.10, 5.1, 5.2, 5.3, 5.5, 5.8, 11.1, 11.8, 11.10, 11.11, 11.13, 11.14_
 
-  - [ ] 4.3 Implement `buildScanTimeline`
+  - [x] 4.3 Implement `buildScanTimeline`
     - Emit one `hop` step per district, then one `build` step per file in `scanOrder`
     - A file with an `error` finding is `failing` and gets a `collapse` step right after its build, and later files are still built (D6)
     - Set `healedId = null`, and `ending = 'ok'` when no file has an `error` finding (D17)
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 5.14, 5.15, 11.1_
 
-  - [ ] 4.4 Write property test for build order
+  - [x] 4.4 Write property test for build order
     - Create `apps/web/test/timeline.order.test.ts` using an independent oracle (loop over events with a `Set`)
     - **Property 1: Build order equals first-enter order**
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.8**
@@ -87,28 +87,28 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 2: No Building before its first enter**
     - **Validates: Requirements 2.2, 4.1, 4.4, 4.5, 4.11, 4.12**
 
-  - [ ] 4.6 Write unit tests for timelines
+  - [x] 4.6 Write unit tests for timelines
     - Create `apps/web/test/timeline.unit.test.ts`
     - Cover `classifyEvents`, `ok` run with empty trace, failure outside a function, `syntax` outcome, declared-but-unused function, the interrupted-build case, scan collapse followed by further builds, a `hop` before each district
     - Cover `resolveHealedId`: fixed ok run with a created id, no previous id, `fixed = false`, outcome `error`, id not created, `worst = 'error'`
     - Cover the `nextLastCollapsed` lifecycle
     - _Requirements: 4.4, 4.9, 4.10, 5.8, 8.3, 11.8, 11.10, 11.11, 11.14_
 
-- [ ] 5. Implement the schedule and scene state
-  - [ ] 5.1 Create `engine/schedule.ts` intro plan and `buildSchedule`
+- [x] 5. Implement the schedule and scene state
+  - [x] 5.1 Create `engine/schedule.ts` intro plan and `buildSchedule`
     - Export the constants (`INTRO_MAX_MS`, `HOLD_MIN_MS`, `HOLD_MAX_MS`, `REDUCED_INTRO_MS`, `REDUCED_RUN_MAX_MS`, `SCAN_RUN_MAX_MS`, `STAGE_NAMES`, `INTERRUPT_AT`, `HEALED_DELAY_MS`) and the `Entry` and `Schedule` types
     - Implement `makeIntroPlan` (hold clamped to 800-1500 ms, total at most 4000 ms, reduced plan of 600 ms with no fly-in)
     - Implement `buildSchedule` with the nominal durations and `fitToBudget` (reduced budget 5 s, scan budget 30 s)
     - _Requirements: 3.2, 3.5, 3.8, 8.6, 12.5_
 
-  - [ ] 5.2 Implement `sceneAt`, `introPoseAt`, `LabPhase` and `pumpkinPhaseOf`
+  - [x] 5.2 Implement `sceneAt`, `introPoseAt`, `LabPhase` and `pumpkinPhaseOf`
     - `sceneAt` returns per-building status, stage, stageT, crack and crumble, plus focus, `collapseStarted`, `collapseDone`, `done`. A negative `tMs` yields no created building
     - An interrupted building keeps its stage. The `healed` status appears only for a spec with `healed = true`, after its `lights` stage completes
     - In Reduced_Motion every started building shows its final stage directly
     - Implement `pumpkinPhaseOf` (type-only import of `ScenePhase`) and `introPoseAt`
     - _Requirements: 3.3, 3.4, 4.6, 5.1, 5.2, 5.4, 5.9, 5.10, 5.11, 5.12, 5.13, 11.8, 11.9, 12.4_
 
-  - [ ] 5.3 Write property test for collapse timing
+  - [x] 5.3 Write property test for collapse timing
     - Create `apps/web/test/schedule.collapse.test.ts`
     - **Property 9: Collapse timing**
     - **Validates: Requirements 5.1, 5.2, 5.3, 5.5, 5.8**
@@ -138,14 +138,14 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 17: Healed state requires a fixed ok run**
     - **Validates: Requirements 11.8, 11.10, 11.11, 11.13**
 
-  - [ ] 5.9 Write unit tests for `sceneAt` and `pumpkinPhaseOf`
+  - [x] 5.9 Write unit tests for `sceneAt` and `pumpkinPhaseOf`
     - Create `apps/web/test/schedule.unit.test.ts`
     - Cover: unbuilt before Execution_Start, stage order, crack at collapse start, reduced-motion final state, healed building reaches `healed` only after `lights`, other buildings never `healed`
     - Table test of `pumpkinPhaseOf` for all six `LabPhase` values
     - _Requirements: 3.4, 4.6, 5.4, 5.9, 5.10, 5.12, 11.8, 12.4_
 
-- [ ] 6. Implement anchor clamping
-  - [ ] 6.1 Create `engine/anchor.ts`
+- [x] 6. Implement anchor clamping
+  - [x] 6.1 Create `engine/anchor.ts`
     - Export `clampToViewport(anchor, card, viewport, margin?)`. The card center is clamped so the card stays inside the viewport. If the card is larger than the viewport on an axis, center it on that axis
     - _Requirements: 6.4, 6.5_
 
@@ -154,18 +154,18 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 14: Anchor clamping**
     - **Validates: Requirements 6.4, 6.5**
 
-- [ ] 7. Implement the code highlighter
-  - [ ] 7.1 Create `engine/highlight.ts`
+- [x] 7. Implement the code highlighter
+  - [x] 7.1 Create `engine/highlight.ts`
     - Export `tokenizeLines(source)`: regex scanner with state for block comments and multi-line template literals, token kinds `kw`, `str`, `num`, `com`, `plain`
     - _Requirements: 7.2, 7.5_
 
-  - [ ] 7.2 Write unit tests for the highlighter
+  - [x] 7.2 Write unit tests for the highlighter
     - Create `apps/web/test/highlight.test.ts`
     - Line count equals `source.split('\n').length`, joined tokens equal the source, multi-line comment and template literal
     - _Requirements: 7.2, 7.5_
 
-- [ ] 8. Implement SFX cue selection
-  - [ ] 8.1 Create `audio/cues.ts`
+- [x] 8. Implement SFX cue selection
+  - [x] 8.1 Create `audio/cues.ts`
     - Export `SFX_OVERLAP_WINDOW_MS = 150`, `CueType`, `CUE_PRIORITY`, `CueEvent`, `selectCues`
     - Implement `CueBatcher` taking `play`, `now`, `setTimer`, `clearTimer`, with `push` and `cancel`
     - _Requirements: 12.7, 12.12, 12.13, 12.14, 11.7_
@@ -175,20 +175,20 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 16: SFX cue selection**
     - **Validates: Requirements 12.12, 12.13, 12.14**
 
-  - [ ] 8.3 Write unit tests for `CueBatcher`
+  - [x] 8.3 Write unit tests for `CueBatcher`
     - Create `apps/web/test/cues.test.ts` with a fake clock: overlapping pushes give one cue, a lone push gives its own cue, `cancel()` plays nothing
     - _Requirements: 11.7, 12.12, 12.14_
 
-  - [ ] 8.4 Add new cue methods to `audio/sfx.ts`
+  - [x] 8.4 Add new cue methods to `audio/sfx.ts`
     - Add `buildStart()`, `buildDone()` and `executionStart()`, each with the existing `enabled` guard. The collapse cue reuses `crash()`
     - _Requirements: 12.6, 12.7_
 
-- [ ] 9. Make the Instrumenter escape line separators
-  - [ ] 9.1 Escape U+2028 and U+2029 in ids in `engine/instrument.ts`
+- [x] 9. Make the Instrumenter escape line separators
+  - [x] 9.1 Escape U+2028 and U+2029 in ids in `engine/instrument.ts`
     - Emit ids as escaped string literals (`\u2028`, `\u2029`, quotes, backslashes) so no line break is added. Keep one enter hook per named function
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 9.2 Write property test for line-count preservation
+  - [x] 9.2 Write property test for line-count preservation
     - Create `apps/web/test/instrument.lines.test.ts` with an `arbProgram` generator (functions, arrows, class methods, async, loops, nested, names with quotes, backslashes and U+2028)
     - Assert equal line counts and unchanged statement lines (parse the output with `acorn`)
     - **Property 5: Instrumentation preserves line count**
@@ -199,11 +199,11 @@ Property tests 1, 3, 4, 5, 9 and 13 are required. All other property tests (2, 6
     - **Property 6: Instrumentation is semantically hooked**
     - **Validates: Requirements 10.4**
 
-- [ ] 10. Export the i18n dictionaries
+- [x] 10. Export the i18n dictionaries
   - Export `DICT` (with `en` and `tr`) from `apps/web/src/i18n.ts` so tests can read both dictionaries. Do not change existing behavior or keys
   - _Requirements: 12.10_
 
-- [ ] 11. Checkpoint - Pure modules
+- [x] 11. Checkpoint - Pure modules
   - Run `npm run test:engine`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 12. Add i18n keys

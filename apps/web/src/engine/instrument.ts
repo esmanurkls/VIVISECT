@@ -7,6 +7,11 @@ interface Edit {
   depth: number;
 }
 
+/** Emits a string literal with no raw line break (U+2028/U+2029 and \n, \r are escaped). */
+function idLiteral(id: string): string {
+  return JSON.stringify(id).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+}
+
 /**
  * Inserts tracing hooks without adding newlines, so runtime line numbers still match the source:
  *  - every named function reports enter / throw / exit
@@ -18,7 +23,7 @@ export function instrument(p: ParsedProgram): string {
     p.functions.filter((f) => f.start <= start && end <= f.end).length;
 
   for (const fn of p.functions) {
-    const id = JSON.stringify(fn.id);
+    const id = idLiteral(fn.id);
     const body = fn.node.body as AnyNode;
     const depth = depthOf(fn.start, fn.end);
     const open = `__vv.enter(${id});try{`;
