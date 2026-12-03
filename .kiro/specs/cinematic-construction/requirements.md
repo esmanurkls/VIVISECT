@@ -46,6 +46,12 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 - **SFX_OVERLAP_WINDOW_MS**: The named constant with the value 150 (milliseconds). It is the length of the window in which cue-triggering events count as overlapping.
 - **Cue_Event**: One of the four SFX trigger event types: construction start, Building completes, Collapse, Execution_Start.
 - **Ignored_Event**: An Enter_Event whose id is not in `SnippetRun.report.functions`.
+- **Healed_Ending**: The final Code_Lab phase of a run whose outcome is `ok`, mapped to the HEALED behaviour already implemented in `KiroLanternPumpkin.tsx`: the Pumpkin's victory lap, wink and sleep.
+- **Sleeping_Pose**: The final pose of the Pumpkin at the end of the Healed_Ending, with eyes closed.
+- **Apply_Fix_Run**: A run started by "Apply fix" on a built-in sample, with `fixed = true`.
+- **Previous_Collapsed_Building**: The Failing_Building that collapsed in the run immediately before the current run.
+- **Heal_Ring**: The existing ring sweep that the Scene plays around a rebuilt Building.
+- **Healed_State**: The Building state of a rebuilt Previous_Collapsed_Building after an Apply_Fix_Run with outcome `ok`, shown in the `healed` color of the active theme together with the Heal_Ring and a healed marker.
 
 ## Requirements
 
@@ -124,6 +130,9 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 8. WHEN a run outcome is `syntax`, THE Scene SHALL construct the top-level Building and collapse it immediately.
 9. THE Scene SHALL show cracks (fracture veins) on every Failing_Building.
 10. THE Scene SHALL show the cracks of a Failing_Building independent of whether that Building falls apart.
+11. WHEN a run with outcome `ok` finishes playback, THE Scene SHALL play the Healed_Ending: the Pumpkin's victory lap, then the wink, then the sleep.
+12. THE Code_Lab SHALL map its final phase for a run with outcome `ok` to the HEALED behaviour of the Pumpkin.
+13. IF the run outcome is not `ok`, THEN THE Scene SHALL NOT play the Healed_Ending.
 
 ### Requirement 6: Autopsy Card Anchored in 3D
 
@@ -215,6 +224,12 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 5. THE Code_Lab SHALL NOT mark a Building as healed from a source edit alone.
 6. WHEN the user selects "Run again", THE Code_Lab SHALL replay the Intro_Sequence and construction from the empty Plot.
 7. WHEN the user starts a new run while playback is in progress, THE Code_Lab SHALL cancel the previous playback and its pending timers before starting the new one.
+8. WHEN an Apply_Fix_Run has the outcome `ok` AND the previous run had a Previous_Collapsed_Building, THE Scene SHALL rebuild that Building through the Construction_Stages and show it in the Healed_State.
+9. WHEN the Scene shows the Healed_State, THE Scene SHALL play the Heal_Ring sweep around the rebuilt Building and use the color `useSettings().theme.healed`.
+10. IF an Apply_Fix_Run has no Previous_Collapsed_Building, or there was no previous run, THEN THE Scene SHALL show the regular healthy ending and SHALL NOT play the Heal_Ring.
+11. IF an Apply_Fix_Run has an outcome other than `ok`, THEN THE Scene SHALL NOT show the Healed_State.
+12. THE Code_Lab SHALL base the Healed_State on the real execution result of the fixed sample in the Sandbox, consistent with criterion 5.
+13. WHEN the user edits the source without starting a run, THE Code_Lab SHALL keep every Building out of the Healed_State.
 
 ### Requirement 12: Respect Settings
 
@@ -236,6 +251,8 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 12. WHEN two or more Cue_Events occur within SFX_OVERLAP_WINDOW_MS of each other, THE SFX SHALL play exactly one cue for that group.
 13. WHEN two or more Cue_Events overlap, THE SFX SHALL choose the cue of the Cue_Event with the highest priority in this order: Collapse, then Execution_Start, then Building completes, then construction starts.
 14. WHEN a Cue_Event has no other Cue_Event within SFX_OVERLAP_WINDOW_MS, THE SFX SHALL play the cue distinct to that Cue_Event type.
+15. WHILE Reduced_Motion is true, THE Scene SHALL skip the victory lap of the Healed_Ending and show the Pumpkin directly in the Sleeping_Pose.
+16. WHILE Reduced_Motion is true, THE Scene SHALL show the Healed_State without the Heal_Ring sweep animation and with a static ring marker.
 
 ### Requirement 13: Accessibility and Legend
 
@@ -249,6 +266,9 @@ Truthfulness: playback replays the recorded `SnippetRun.events` or the static sc
 4. THE Input_Panel, the Autopsy_Card and the Code_Viewer SHALL be operable by keyboard alone, with a visible focus indicator.
 5. WHEN the Autopsy_Card appears, THE Code_Lab SHALL announce the title through an `aria-live` region.
 6. WHILE no pointer hovers a Building and that Building has no keyboard focus, THE Scene SHALL hide the Construction_Stage name of that Building.
+7. THE Scene SHALL distinguish the Healed_State from the healthy state by a ring marker and a text label provided through `t()`, as well as by color.
+8. WHILE a Building in the Healed_State is hovered or has keyboard focus, THE Scene SHALL show a `t()` label that names the Healed_State.
+9. THE Legend SHALL explain the Healed_State in addition to the states listed in criterion 1.
 
 ### Requirement 14: Scope Protection
 
@@ -294,3 +314,4 @@ These properties guide the design's testing section. Each maps to the requiremen
 14. **Anchor clamping (Optional)** (Req 6.5). FOR ALL anchor positions and viewport sizes, the clamped card position lies inside the viewport.
 15. **Intro duration bound (Optional)** (Req 3.8). FOR ALL generated Intro_Sequence schedules with Reduced_Motion false, the total duration from run start to Execution_Start is at most 4 seconds and the hold is between 0.8 and 1.5 seconds.
 16. **SFX cue selection (Optional)** (Req 12.12, 12.13, 12.14). FOR ALL lists of Cue_Events with timestamps, the cue selection yields one cue per group of events within SFX_OVERLAP_WINDOW_MS, and that cue belongs to the highest-priority event type in the group.
+17. **Healed state requires fixed ok run (Optional)** (Req 11.8, 11.10, 11.11, 11.13). FOR ALL runs, a Building is in the Healed_State only if `fixed = true`, the run outcome is `ok`, and the id of that Building equals the id of the Previous_Collapsed_Building.
